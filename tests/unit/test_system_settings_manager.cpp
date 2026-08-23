@@ -67,8 +67,7 @@ TEST_CASE_METHOD(LVGLTestFixture, "SystemSettingsManager: language codes, indexe
         const char* name; // nullptr: not pinned
     };
     const Language table[] = {{"en", "English"}, {"en-GB", "English (UK)"}, {"de", "Deutsch"},
-                              {"fr", nullptr},   {"es", nullptr},           {"ru", nullptr},
-                              {"pt", nullptr},   {"it", nullptr},           {"pl", "Polski"},
+                              {"fr", nullptr},   {"es", nullptr},           {"pt", nullptr},   {"it", nullptr},           {"pl", "Polski"},
                               {"tr", "Türkçe"},  {"nl", "Nederlands"},      {"zh", nullptr},
                               {"ja", "日本語"},  {"ko", "한국어"}};
     int index = 0;
