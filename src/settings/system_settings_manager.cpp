@@ -107,6 +107,7 @@ void SystemSettingsManager::init_subjects() {
     // Language (default: "en" = English, index 0)
     std::string lang_code = config->get_language();
     int lang_index = language_code_to_index(lang_code);
+    active_language_code_ = lang_code.empty() ? "en" : lang_code;
     UI_MANAGED_SUBJECT_INT(language_subject_, lang_index, "settings_language", subjects_);
     static_assert(sizeof(language_options_buf_) > 160, "room for every language name");
     UI_MANAGED_SUBJECT_STRING(language_options_subject_, language_options_buf_,
@@ -223,6 +224,7 @@ void SystemSettingsManager::set_language(const std::string& lang) {
     // English's index, so an unchanged index is re-notified once the new language
     // is in place.
     const bool index_unchanged = lv_subject_get_int(&language_subject_) == index;
+    active_language_code_ = lang;
     lv_subject_set_int(&language_subject_, index);
 
     // 1. Ensure the target locale's translation pack is loaded. Startup loads
