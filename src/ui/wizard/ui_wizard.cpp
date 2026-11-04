@@ -1066,7 +1066,7 @@ void ui_wizard_complete() {
     // them, the restart re-reads them as saved and nothing is dirty here.
     if (!helix::ToolState::instance().dirty_tool_indices().empty()) {
         spdlog::info("[Wizard] Persisting the tool offsets measured during setup");
-        helix::zoffset::save_dirty_offsets_shared();
+        helix::zoffset::save_dirty_tool_offsets_shared();
     }
 
     // 6. Schedule deferred runout check - modal may need to show after wizard

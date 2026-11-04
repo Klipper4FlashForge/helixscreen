@@ -475,6 +475,11 @@ void save_dirty_offsets_shared();
 /// save_route() asked of live state: the route save_dirty_offsets_shared() takes.
 [[nodiscard]] SaveRoute current_save_route();
 
+/// Save only the per-tool offsets that differ from what is persisted, with no
+/// confirmation: for a flow that already told the user a restart is coming
+/// (the setup wizard's Finish). Shares save_dirty_offsets_shared()'s watch.
+void save_dirty_tool_offsets_shared();
+
 /// True while a save started by save_dirty_offsets_shared() is running, for at
 /// most a bounded window: SAVE_CONFIG's restart drops the rpc, so a bare flag
 /// would stay latched when no callback fires.

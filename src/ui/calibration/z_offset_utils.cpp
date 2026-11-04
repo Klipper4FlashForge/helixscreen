@@ -1016,7 +1016,8 @@ void reset_shared_save() {
 namespace {
 
 /// The save itself, once any confirmation has been answered.
-void run_shared_save() {
+/// @p tools_only saves the per-tool offsets and leaves the machine-wide one alone.
+void run_shared_save(bool tools_only = false) {
     if (shared_save_in_flight()) {
         spdlog::warn("[ZOffsetUtils] Z-offset save already in progress, ignoring");
         return;
@@ -1029,13 +1030,21 @@ void run_shared_save() {
     }
     g_shared_save_started_ms = lv_tick_get();
     g_shared_save_running = true;
-    NOTIFY_INFO(lv_tr("Saving Z-offset..."));
+    if (tools_only) {
+        NOTIFY_INFO(lv_tr("Saving offsets..."));
+    } else {
+        NOTIFY_INFO(lv_tr("Saving Z-offset..."));
+    }
     save_dirty_offsets(
         api, shared_save_watch(), ps.profile_state().z_offset_save_strategy(), ps.get_discovery(),
-        folds_global(current_save_availability()),
-        []() {
+        !tools_only && folds_global(current_save_availability()),
+        [tools_only]() {
             end_shared_save();
-            NOTIFY_SUCCESS("{}", lv_tr("Z-offset saved"));
+            if (tools_only) {
+                NOTIFY_SUCCESS("{}", lv_tr("Tool offsets saved"));
+            } else {
+                NOTIFY_SUCCESS("{}", lv_tr("Z-offset saved"));
+            }
         },
         [](const std::string& error) {
             end_shared_save();
@@ -1077,6 +1086,16 @@ void run_material_save(const std::string& material, int microns) {
 SaveRoute current_save_route() {
     return save_route(save_available(current_save_availability()), material_owns_gcode_offset(),
                       machine_motion_blocked_now());
+}
+
+void save_dirty_tool_offsets_shared() {
+    // A tool offset is per-printer state the user measured, whatever the
+    // machine-wide strategy says, so the firmware-managed gate does not apply.
+    if (!current_save_availability().tools_dirty) {
+        spdlog::debug("[ZOffsetUtils] No tool offset to save");
+        return;
+    }
+    run_shared_save(/*tools_only=*/true);
 }
 
 void save_dirty_offsets_shared() {
