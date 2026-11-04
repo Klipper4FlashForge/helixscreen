@@ -62,23 +62,25 @@ ObserverGuard observe_language_change(Panel* panel, OnChange&& on_change) {
     auto& settings = SystemSettingsManager::instance();
     lv_subject_t* language = settings.subject_language();
     struct Shown {
-        std::string language;
+        int index;
+        std::string code;
         bool from_zero;
     };
     // Held by pointer so the non-mutable handler can update it.
-    // Keyed on the code, not the menu index: a language with no menu entry
+    // A switch is a new menu index or a new code: a language with no menu entry
     // shares English's index and is still a switch.
-    auto shown = std::make_shared<Shown>(
-        Shown{settings.active_language_code(), lane_numbering_from_zero()});
+    auto shown = std::make_shared<Shown>(Shown{lv_subject_get_int(language),
+                                               settings.active_language_code(),
+                                               lane_numbering_from_zero()});
     return observe<int>(
         language, panel,
-        [shown, on_change = std::forward<OnChange>(on_change)](Panel* p, int /*index*/) {
+        [shown, on_change = std::forward<OnChange>(on_change)](Panel* p, int index) {
             const std::string& code = SystemSettingsManager::instance().active_language_code();
             const bool from_zero = lane_numbering_from_zero();
-            if (code == shown->language && from_zero == shown->from_zero) {
+            if (index == shown->index && code == shown->code && from_zero == shown->from_zero) {
                 return;
             }
-            *shown = Shown{code, from_zero};
+            *shown = Shown{index, code, from_zero};
             on_change(p);
         },
         settings.get_subjects_lifetime());
