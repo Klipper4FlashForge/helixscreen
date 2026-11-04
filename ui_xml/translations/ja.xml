@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" ja="ベッド {} / {}"/>
   <translation tag="Bed {} °C" ja="ベッド {} °C"/>
   <translation tag="Before" ja="前"/>
+  <translation tag="Before calibrating" ja="キャリブレーションの前に"/>
   <translation tag="Before load" ja="装填前"/>
   <translation tag="Before starting" ja="開始前に"/>
   <translation tag="Before the test" ja="テストの前に"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" ja="エクストルーダーのオフセットをキャリブレート中"/>
   <translation tag="Calibrating the motor" ja="モーターをキャリブレート中"/>
   <translation tag="Calibrating the probe" ja="プローブをキャリブレート中"/>
+  <translation tag="Calibrating tool offsets... {}s" ja="ツールオフセットをキャリブレーション中... {}s"/>
   <translation tag="Calibrating toolhead offsets" ja="ツールヘッドオフセットをキャリブレーション中"/>
   <translation tag="Calibrating toolhead park positions" ja="ツールヘッドの駐機位置をキャリブレーション中"/>
   <translation tag="Calibrating {} axis..." ja="{} 軸をキャリブレーション中..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" ja="測定"/>
   <translation tag="Measure (~{} min)" ja="測定 (約{}分)"/>
   <translation tag="Measure again" ja="再測定"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" ja="各ツールのノズル位置を測定し、すべてのツールが同じ位置に印刷できるようにします"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" ja="各ツールヘッドのX・Y・Zオフセットを計測します（約20分）"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" ja="各ツールの XYZ オフセットを自動で測定します"/>
   <translation tag="Measure from that point to the mark" ja="その点から印までを測る"/>
@@ -4533,6 +4536,7 @@
   <translation tag="Remove the PEI Sheet" ja="PEIシートを外す"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" ja="PEIシートをベッドから取り外してから再開してください：シート越しの計測は誤った結果になります"/>
   <translation tag="Remove the build plate" ja="ビルドプレートを取り外してください"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." ja="開始前にビルドプレートを取り外してください。プリンターが各ツールを装着し、そのノズル位置を測定します。"/>
   <translation tag="Remove the bypass spool from the toolhead first" ja="先にバイパススプールをツールヘッドから取り外してください"/>
   <translation tag="Remove the debris from the bed, then resume." ja="ベッドの異物を取り除いてから再開してください。"/>
   <translation tag="Remove the filter cover." ja="フィルターカバーを外します。"/>
@@ -5078,6 +5082,7 @@
   <translation tag="Settling the belts" ja="ベルトをなじませています"/>
   <translation tag="Setup" ja="セットアップ"/>
   <translation tag="Setup Timelapse" ja="タイムラプスを設定"/>
+  <translation tag="Setup continues once the tool offsets are known." ja="ツールオフセットが判明するとセットアップが続行されます。"/>
   <translation tag="Setup, navigation and gestures" ja="セットアップ、操作、ジェスチャー"/>
   <translation tag="Several printers match - choose yours" ja="複数のプリンターが一致します - 選択してください"/>
   <translation tag="Several sensor roles name sensors that are not found" ja="複数のセンサー役割が見つからないセンサーを指しています"/>
@@ -5815,6 +5820,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." ja="ノズル温度の読み取り値が範囲外です: センサーの緩みか損傷です。"/>
   <translation tag="The nozzle waited too long; start again." ja="ノズルの待機時間が長すぎました。やり直してください。"/>
   <translation tag="The number on each color is its backup on runout." ja="各色の番号は、フィラメント切れ時の予備です。"/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." ja="オフセットはセットアップの完了時に保存されます。キャリブレーション &gt; ツールオフセット からいつでも再キャリブレーションできます。"/>
   <translation tag="The old filament would not purge" ja="古いフィラメントをパージできません"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." ja="ベッド上の造形物が高すぎて越えられません。取り除いてから「クリア済み」をタップしてください。"/>
   <translation tag="The pass stopped" ja="パスが停止しました"/>
@@ -6335,6 +6341,7 @@
   <translation tag="Tool offsets saved" ja="ツールオフセットを保存しました"/>
   <translation tag="Tool swap" ja="ツール交換"/>
   <translation tag="Tool, runout backup" ja="ツール、フィラメント切れ時の予備"/>
+  <translation tag="ToolOffset" ja="ToolOffset"/>
   <translation tag="Toolchange purge" ja="ツール交換パージ"/>
   <translation tag="Toolhead" ja="ツールヘッド"/>
   <translation tag="Toolhead Calibration Running" ja="ツールヘッドのキャリブレーション実行中"/>

@@ -726,6 +726,7 @@
   <translation tag="Bed {} / {}" ru="Стол {} / {}"/>
   <translation tag="Bed {} °C" ru="Стол {} °C"/>
   <translation tag="Before" ru="До"/>
+  <translation tag="Before calibrating" ru="Перед калибровкой"/>
   <translation tag="Before load" ru="Перед загрузкой"/>
   <translation tag="Before starting" ru="Перед началом"/>
   <translation tag="Before the test" ru="Перед тестом"/>
@@ -921,6 +922,7 @@
   <translation tag="Calibrating the extruder offset" ru="Калибровка смещения экструдера"/>
   <translation tag="Calibrating the motor" ru="Калибровка мотора"/>
   <translation tag="Calibrating the probe" ru="Калибровка датчика"/>
+  <translation tag="Calibrating tool offsets... {}s" ru="Калибровка смещений инструментов... {}s"/>
   <translation tag="Calibrating toolhead offsets" ru="Калибровка смещений печатающих головок"/>
   <translation tag="Calibrating toolhead park positions" ru="Калибровка мест парковки печатающих головок"/>
   <translation tag="Calibrating {} axis..." ru="Калибровка оси {}..."/>
@@ -3362,6 +3364,7 @@
   <translation tag="Measure" ru="Измерить"/>
   <translation tag="Measure (~{} min)" ru="Измерить (~{} мин)"/>
   <translation tag="Measure again" ru="Измерить снова"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" ru="Измерить положение сопла каждого инструмента, чтобы все они печатали в одном месте"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" ru="Измерить смещение X, Y и Z каждой головки (около 20 минут)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" ru="Автоматически измеряет смещение XYZ каждого инструмента"/>
   <translation tag="Measure from that point to the mark" ru="Измерьте от этой точки до метки"/>
@@ -4605,6 +4608,7 @@
   <translation tag="Remove the PEI Sheet" ru="Снимите лист PEI"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" ru="Снимите лист PEI со стола и начните заново: щуп через лист даёт неверные результаты"/>
   <translation tag="Remove the build plate" ru="Снимите печатную пластину"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." ru="Перед началом снимите печатную пластину. Принтер возьмёт каждый инструмент и измерит положение его сопла."/>
   <translation tag="Remove the bypass spool from the toolhead first" ru="Сначала извлеките катушку байпаса из печатающей головки"/>
   <translation tag="Remove the debris from the bed, then resume." ru="Уберите мусор со стола, затем продолжите."/>
   <translation tag="Remove the filter cover." ru="Снимите крышку фильтра."/>
@@ -5150,6 +5154,7 @@
   <translation tag="Settling the belts" ru="Обкатка ремней"/>
   <translation tag="Setup" ru="Настройка"/>
   <translation tag="Setup Timelapse" ru="Настроить таймлапс"/>
+  <translation tag="Setup continues once the tool offsets are known." ru="Настройка продолжится, когда смещения инструментов будут известны."/>
   <translation tag="Setup, navigation and gestures" ru="Настройка, навигация и жесты"/>
   <translation tag="Several printers match - choose yours" ru="Подходят несколько принтеров - выберите свой"/>
   <translation tag="Several sensor roles name sensors that are not found" ru="Несколько ролей датчиков указывают на ненайденные датчики"/>
@@ -5887,6 +5892,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." ru="Показание температуры сопла вне диапазона: датчик отошёл или повреждён."/>
   <translation tag="The nozzle waited too long; start again." ru="Сопло ждало слишком долго; начните заново."/>
   <translation tag="The number on each color is its backup on runout." ru="Число на каждом цвете — его резерв при окончании."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." ru="Смещения сохраняются по завершении настройки. Перекалибровать можно в любой момент в разделе Калибровка &gt; Смещения инструментов."/>
   <translation tag="The old filament would not purge" ru="Не удалось прочистить от старого филамента"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." ru="Деталь на столе слишком высокая, над ней не пройти. Уберите её, затем нажмите «Очищено»."/>
   <translation tag="The pass stopped" ru="Проход остановлен"/>
@@ -6407,6 +6413,7 @@
   <translation tag="Tool offsets saved" ru="Смещения инструментов сохранены"/>
   <translation tag="Tool swap" ru="Смена инструмента"/>
   <translation tag="Tool, runout backup" ru="Инструмент, резерв при окончании филамента"/>
+  <translation tag="ToolOffset" ru="ToolOffset"/>
   <translation tag="Toolchange purge" ru="Прочистка при смене инструмента"/>
   <translation tag="Toolhead" ru="Печатающая головка"/>
   <translation tag="Toolhead Calibration Running" ru="Идёт калибровка головок"/>

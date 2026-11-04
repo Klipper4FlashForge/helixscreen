@@ -68,8 +68,10 @@ translations:
   ? 'A browser wants to save these G-code lines as LED macros. The printer runs them when its lights are switched or its state changes:'
   : 'ブラウザーがこれらのG-code行をLEDマクロとして保存しようとしています。プリンターは、ライトの切り替え時や状態の変化時にこれらを実行します:'
   "Auto Belt Tension": "ベルト自動張り調整"
+  Before calibrating: 'キャリブレーションの前に'
   Both axes: 両軸
   "Both belts": "両方のベルト"
+  Calibrating tool offsets... {}s: 'ツールオフセットをキャリブレーション中... {}s'
   "Cutter Calibration": "カッターのキャリブレーション"
   "Find the filament cutter's position": "フィラメントカッターの位置を検出します"
   Let it cool, lower run_current for {1} or improve the cooling over the drivers, then restart the firmware.: 冷ましてから、{1} の run_current を下げるかドライバーの冷却を改善し、ファームウェアを再起動してください。
@@ -81,13 +83,18 @@ translations:
   ? "The printer homes X and Y, moves the toolhead to the middle of the bed and sets each belt with its tensioner. The motors are released when it finishes, so home before moving the printer."
   : "プリンターはXとYを原点復帰し、ツールヘッドをベッド中央に移動して各ベルトをテンショナーで調整します。終了時にモーターが解放されるため、プリンターを動かす前に原点復帰してください。"
   'Link to a {}': '{}にリンク'
+  Measure each tool's nozzle position so all tools print in the same place: '各ツールのノズル位置を測定し、すべてのツールが同じ位置に印刷できるようにします'
   'PRESETS: {}': 'プリセット: {}'
   'Printing label on {}...': '{} でラベルを印刷中...'
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: '開始前にビルドプレートを取り外してください。プリンターが各ツールを装着し、そのノズル位置を測定します。'
   'Save LED macros from a browser?': 'ブラウザーからのLEDマクロを保存しますか？'
+  Setup continues once the tool offsets are known.: 'ツールオフセットが判明するとセットアップが続行されます。'
   'Spool {}': 'スプール {}'
   'The dryer''s spools could not be saved': 'ドライヤーのスプールを保存できませんでした'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'オフセットはセットアップの完了時に保存されます。キャリブレーション > ツールオフセット からいつでも再キャリブレーションできます。'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: このツールヘッドを取り付ける方法がまだプリンターから送られていません。フィラメントシステムの接続が完了してから、もう一度お試しください。
   'This address is not one the printer can use. Enter an IP address or a host name.': 'このアドレスはプリンターで使用できません。IPアドレスまたはホスト名を入力してください。'
+  ToolOffset: 'ToolOffset'
   "X belt": "Xベルト"
   "Y belt": "Yベルト"
   "'{}' already exists. Replace the stored mesh?": "'{}' は既に存在します。保存されたメッシュを置き換えますか？"

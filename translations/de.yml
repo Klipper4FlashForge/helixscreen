@@ -68,8 +68,10 @@ translations:
   ? 'A browser wants to save these G-code lines as LED macros. The printer runs them when its lights are switched or its state changes:'
   : 'Ein Browser möchte diese G-Code-Zeilen als LED-Makros speichern. Der Drucker führt sie aus, wenn seine Beleuchtung geschaltet wird oder sich sein Zustand ändert:'
   "Auto Belt Tension": "Automatische Riemenspannung"
+  Before calibrating: 'Vor der Kalibrierung'
   Both axes: Beide Achsen
   "Both belts": "Beide Riemen"
+  Calibrating tool offsets... {}s: 'Werkzeug-Offsets werden kalibriert... {}s'
   "Cutter Calibration": "Schneider-Kalibrierung"
   "Find the filament cutter's position": "Position des Filamentschneiders ermitteln"
   Let it cool, lower run_current for {1} or improve the cooling over the drivers, then restart the firmware.: Abkühlen lassen, run_current für {1} senken oder die Kühlung der Treiber verbessern, dann die Firmware neu starten.
@@ -81,13 +83,18 @@ translations:
   ? "The printer homes X and Y, moves the toolhead to the middle of the bed and sets each belt with its tensioner. The motors are released when it finishes, so home before moving the printer."
   : "Der Drucker referenziert X und Y, fährt den Druckkopf in die Mitte des Betts und stellt jeden Riemen mit seinem Spanner ein. Danach sind die Motoren stromlos, referenzieren Sie also, bevor Sie den Drucker bewegen."
   'Link to a {}': 'Mit {} verknüpfen'
+  Measure each tool's nozzle position so all tools print in the same place: 'Düsenposition jedes Werkzeugs messen, damit alle Werkzeuge an derselben Stelle drucken'
   'PRESETS: {}': 'VOREINSTELLUNGEN: {}'
   'Printing label on {}...': 'Etikett wird auf {} gedruckt...'
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Nehmen Sie vor dem Start die Druckplatte ab. Der Drucker nimmt jedes Werkzeug auf und misst dessen Düsenposition.'
   'Save LED macros from a browser?': 'LED-Makros aus einem Browser speichern?'
+  Setup continues once the tool offsets are known.: 'Die Einrichtung wird fortgesetzt, sobald die Werkzeug-Offsets bekannt sind.'
   'Spool {}': 'Spule {}'
   'The dryer''s spools could not be saved': 'Die Spulen des Trockners konnten nicht gespeichert werden'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Die Offsets werden gespeichert, wenn die Einrichtung abgeschlossen ist. Sie können jederzeit unter Kalibrierung > Werkzeug-Offsets neu kalibrieren.'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: Der Drucker hat noch nicht mitgeteilt, wie dieser Druckkopf aufgenommen wird. Versuche es erneut, sobald sein Filamentsystem fertig verbunden ist.
   'This address is not one the printer can use. Enter an IP address or a host name.': 'Diese Adresse kann der Drucker nicht verwenden. Gib eine IP-Adresse oder einen Hostnamen ein.'
+  ToolOffset: 'ToolOffset'
   "X belt": "X-Riemen"
   "Y belt": "Y-Riemen"
   "'{}' already exists. Replace the stored mesh?": "'{}' existiert bereits. Gespeichertes Netz ersetzen?"

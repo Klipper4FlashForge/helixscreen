@@ -68,8 +68,10 @@ translations:
   ? 'A browser wants to save these G-code lines as LED macros. The printer runs them when its lights are switched or its state changes:'
   : 'Un navegador quiere guardar estas líneas de G-code como macros LED. La impresora las ejecuta cuando se encienden o apagan sus luces o cambia su estado:'
   "Auto Belt Tension": "Tensado automático de correas"
+  Before calibrating: 'Antes de calibrar'
   Both axes: Ambos ejes
   "Both belts": "Ambas correas"
+  Calibrating tool offsets... {}s: 'Calibrando offsets de herramienta... {}s'
   "Cutter Calibration": "Calibración del cortador"
   "Find the filament cutter's position": "Localiza la posición del cortador de filamento"
   Let it cool, lower run_current for {1} or improve the cooling over the drivers, then restart the firmware.: Deja que se enfríe, baja run_current de {1} o mejora la refrigeración de los drivers, y reinicia el firmware.
@@ -81,13 +83,18 @@ translations:
   ? "The printer homes X and Y, moves the toolhead to the middle of the bed and sets each belt with its tensioner. The motors are released when it finishes, so home before moving the printer."
   : "La impresora referencia X e Y, lleva el cabezal al centro de la cama y ajusta cada correa con su tensor. Al terminar, los motores quedan liberados, así que haga home antes de mover la impresora."
   'Link to a {}': 'Vincular a {}'
+  Measure each tool's nozzle position so all tools print in the same place: 'Medir la posición de la boquilla de cada herramienta para que todas impriman en el mismo sitio'
   'PRESETS: {}': 'PREAJUSTES: {}'
   'Printing label on {}...': 'Imprimiendo etiqueta en {}...'
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Retira la placa de impresión antes de empezar. La impresora recogerá cada herramienta y medirá la posición de su boquilla.'
   'Save LED macros from a browser?': '¿Guardar macros LED desde un navegador?'
+  Setup continues once the tool offsets are known.: 'La configuración continúa una vez conocidos los offsets de herramienta.'
   'Spool {}': 'Bobina {}'
   'The dryer''s spools could not be saved': 'No se pudieron guardar las bobinas del secador'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Los offsets se guardan al terminar la configuración. Puedes recalibrar en cualquier momento desde Calibración > Offsets de herramienta.'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: La impresora aún no ha indicado cómo recoger este cabezal. Inténtalo de nuevo cuando su sistema de filamento termine de conectarse.
   'This address is not one the printer can use. Enter an IP address or a host name.': 'La impresora no puede usar esta dirección. Introduce una dirección IP o un nombre de host.'
+  ToolOffset: 'ToolOffset'
   "X belt": "Correa X"
   "Y belt": "Correa Y"
   "'{}' already exists. Replace the stored mesh?": "'{}' ya existe. ¿Reemplazar la malla guardada?"

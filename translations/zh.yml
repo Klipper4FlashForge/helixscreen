@@ -68,8 +68,10 @@ translations:
   ? 'A browser wants to save these G-code lines as LED macros. The printer runs them when its lights are switched or its state changes:'
   : '浏览器想要将这些 G-code 行保存为 LED 宏。打印机会在灯光切换或状态变化时运行它们：'
   "Auto Belt Tension": "自动皮带张紧"
+  Before calibrating: '校准前'
   Both axes: 两个轴
   "Both belts": "两条皮带"
+  Calibrating tool offsets... {}s: '正在校准工具偏移... {}s'
   "Cutter Calibration": "切刀校准"
   "Find the filament cutter's position": "确定耗材切刀的位置"
   Let it cool, lower run_current for {1} or improve the cooling over the drivers, then restart the firmware.: 请等待冷却，降低 {1} 的 run_current 或改善驱动散热，然后重启固件。
@@ -81,13 +83,18 @@ translations:
   ? "The printer homes X and Y, moves the toolhead to the middle of the bed and sets each belt with its tensioner. The motors are released when it finishes, so home before moving the printer."
   : "打印机会对 X 和 Y 归位，将工具头移到热床中央，并用各自的张紧器调整每条皮带。完成后电机会释放，移动打印机前请先归位。"
   'Link to a {}': '关联到{}'
+  Measure each tool's nozzle position so all tools print in the same place: '测量每个工具的喷嘴位置，使所有工具打印在同一位置'
   'PRESETS: {}': '预设: {}'
   'Printing label on {}...': '正在 {} 上打印标签...'
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: '开始前请取下打印板。打印机将依次装载每个工具并测量其喷嘴位置。'
   'Save LED macros from a browser?': '保存来自浏览器的 LED 宏？'
+  Setup continues once the tool offsets are known.: '工具偏移确定后，设置将继续。'
   'Spool {}': '料盘 {}'
   'The dryer''s spools could not be saved': '无法保存烘干机的料盘'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: '偏移会在设置完成时保存。你可以随时从“校准 > 工具偏移”重新校准。'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: 打印机尚未告知如何切换到此打印头。请在其耗材系统完成连接后重试。
   'This address is not one the printer can use. Enter an IP address or a host name.': '打印机无法使用此地址。请输入 IP 地址或主机名。'
+  ToolOffset: 'ToolOffset'
   "X belt": "X 皮带"
   "Y belt": "Y 皮带"
   "'{}' already exists. Replace the stored mesh?": "'{}' 已存在。替换已保存的网格？"

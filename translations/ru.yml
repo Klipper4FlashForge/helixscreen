@@ -68,8 +68,10 @@ translations:
   ? 'A browser wants to save these G-code lines as LED macros. The printer runs them when its lights are switched or its state changes:'
   : 'Браузер хочет сохранить эти строки G-code как макросы LED. Принтер выполняет их при переключении подсветки или изменении своего состояния:'
   "Auto Belt Tension": "Автонатяжение ремней"
+  Before calibrating: 'Перед калибровкой'
   Both axes: Обе оси
   "Both belts": "Оба ремня"
+  Calibrating tool offsets... {}s: 'Калибровка смещений инструментов... {}s'
   "Cutter Calibration": "Калибровка резака"
   "Find the filament cutter's position": "Определить положение резака филамента"
   Let it cool, lower run_current for {1} or improve the cooling over the drivers, then restart the firmware.: Дайте ему остыть, уменьшите run_current для {1} или улучшите охлаждение драйверов, затем перезапустите прошивку.
@@ -81,13 +83,18 @@ translations:
   ? "The printer homes X and Y, moves the toolhead to the middle of the bed and sets each belt with its tensioner. The motors are released when it finishes, so home before moving the printer."
   : "Принтер паркует X и Y, переводит головку в центр стола и настраивает каждый ремень его натяжителем. По окончании моторы отключаются, поэтому выполните парковку перед перемещением принтера."
   'Link to a {}': 'Связать с: {}'
+  Measure each tool's nozzle position so all tools print in the same place: 'Измерить положение сопла каждого инструмента, чтобы все они печатали в одном месте'
   'PRESETS: {}': 'ПРЕСЕТЫ: {}'
   'Printing label on {}...': 'Печать этикетки на {}...'
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Перед началом снимите печатную пластину. Принтер возьмёт каждый инструмент и измерит положение его сопла.'
   'Save LED macros from a browser?': 'Сохранить макросы LED из браузера?'
+  Setup continues once the tool offsets are known.: 'Настройка продолжится, когда смещения инструментов будут известны.'
   'Spool {}': 'Катушка {}'
   'The dryer''s spools could not be saved': 'Не удалось сохранить катушки сушилки'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Смещения сохраняются по завершении настройки. Перекалибровать можно в любой момент в разделе Калибровка > Смещения инструментов.'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: Принтер ещё не сообщил, как взять эту печатающую головку. Повторите попытку, когда его система подачи филамента завершит подключение.
   'This address is not one the printer can use. Enter an IP address or a host name.': 'Принтер не может использовать этот адрес. Введите IP-адрес или имя хоста.'
+  ToolOffset: 'ToolOffset'
   "X belt": "Ремень X"
   "Y belt": "Ремень Y"
   "'{}' already exists. Replace the stored mesh?": "'{}' уже существует. Заменить сохранённую сетку?"

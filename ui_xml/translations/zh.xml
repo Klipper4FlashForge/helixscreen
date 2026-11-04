@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" zh="热床 {} / {}"/>
   <translation tag="Bed {} °C" zh="热床 {} °C"/>
   <translation tag="Before" zh="之前"/>
+  <translation tag="Before calibrating" zh="校准前"/>
   <translation tag="Before load" zh="加载前"/>
   <translation tag="Before starting" zh="开始之前"/>
   <translation tag="Before the test" zh="测试之前"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" zh="正在校准挤出机偏移"/>
   <translation tag="Calibrating the motor" zh="正在校准电机"/>
   <translation tag="Calibrating the probe" zh="正在校准探针"/>
+  <translation tag="Calibrating tool offsets... {}s" zh="正在校准工具偏移... {}s"/>
   <translation tag="Calibrating toolhead offsets" zh="正在校准工具头偏移"/>
   <translation tag="Calibrating toolhead park positions" zh="正在校准工具头停放位置"/>
   <translation tag="Calibrating {} axis..." zh="正在校准 {} 轴..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" zh="测量"/>
   <translation tag="Measure (~{} min)" zh="测量 (约 {} 分钟)"/>
   <translation tag="Measure again" zh="重新测量"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" zh="测量每个工具的喷嘴位置，使所有工具打印在同一位置"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" zh="测量每个工具头的 X、Y、Z 偏移（约 20 分钟）"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" zh="自动测量每个工具的 XYZ 偏移"/>
   <translation tag="Measure from that point to the mark" zh="测量该点到标记的距离"/>
@@ -4533,6 +4536,7 @@
   <translation tag="Remove the PEI Sheet" zh="取下 PEI 板"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" zh="请先从热床上取下 PEI 板再重新开始：隔着板材探测会导致结果错误"/>
   <translation tag="Remove the build plate" zh="请取下打印板"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." zh="开始前请取下打印板。打印机将依次装载每个工具并测量其喷嘴位置。"/>
   <translation tag="Remove the bypass spool from the toolhead first" zh="请先将旁路料盘从工具头中取出"/>
   <translation tag="Remove the debris from the bed, then resume." zh="请清除热床上的杂物，然后恢复。"/>
   <translation tag="Remove the filter cover." zh="取下滤网盖。"/>
@@ -5078,6 +5082,7 @@
   <translation tag="Settling the belts" zh="正在磨合皮带"/>
   <translation tag="Setup" zh="设置向导"/>
   <translation tag="Setup Timelapse" zh="设置延时摄影"/>
+  <translation tag="Setup continues once the tool offsets are known." zh="工具偏移确定后，设置将继续。"/>
   <translation tag="Setup, navigation and gestures" zh="设置、导航和手势"/>
   <translation tag="Several printers match - choose yours" zh="多台打印机匹配 - 请选择您的打印机"/>
   <translation tag="Several sensor roles name sensors that are not found" zh="多个传感器角色指向未找到的传感器"/>
@@ -5815,6 +5820,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." zh="喷嘴温度读数超出范围：其传感器松动或损坏。"/>
   <translation tag="The nozzle waited too long; start again." zh="喷嘴等待时间过长;请重新开始。"/>
   <translation tag="The number on each color is its backup on runout." zh="每种颜色上的数字是它用尽时的备用。"/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." zh="偏移会在设置完成时保存。你可以随时从“校准 &gt; 工具偏移”重新校准。"/>
   <translation tag="The old filament would not purge" zh="旧耗材无法排出"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." zh="热床上的打印件太高，无法越过。请将其移除，然后点击“已清空”。"/>
   <translation tag="The pass stopped" zh="本轮已停止"/>
@@ -6335,6 +6341,7 @@
   <translation tag="Tool offsets saved" zh="工具偏移已保存"/>
   <translation tag="Tool swap" zh="工具切换"/>
   <translation tag="Tool, runout backup" zh="工具、断料备用"/>
+  <translation tag="ToolOffset" zh="ToolOffset"/>
   <translation tag="Toolchange purge" zh="换刀排料"/>
   <translation tag="Toolhead" zh="工具头"/>
   <translation tag="Toolhead Calibration Running" zh="工具头校准进行中"/>

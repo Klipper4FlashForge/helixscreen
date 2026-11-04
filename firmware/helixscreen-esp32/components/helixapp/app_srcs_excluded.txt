@@ -394,6 +394,7 @@ src/ui/wizard/ui_wizard_screen_power.cpp  # not in the v1 Core+AMS cut
 src/ui/wizard/ui_wizard_preferences.cpp  # not in the v1 Core+AMS cut
 src/ui/wizard/ui_wizard_summary.cpp  # not in the v1 Core+AMS cut
 src/ui/wizard/ui_wizard_telemetry.cpp  # not in the v1 Core+AMS cut
+src/ui/wizard/ui_wizard_tool_offset.cpp  # not in the v1 Core+AMS cut
 src/ui/wizard/ui_wizard_touch_calibration.cpp  # not in the v1 Core+AMS cut
 src/ui/wizard/ui_wizard_wifi.cpp  # not in the v1 Core+AMS cut
 src/ui/upgrade_banner.cpp  # not in the v1 Core+AMS cut

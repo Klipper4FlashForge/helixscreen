@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" en="Bed {} / {}"/>
   <translation tag="Bed {} °C" en="Bed {} °C"/>
   <translation tag="Before" en="Before"/>
+  <translation tag="Before calibrating" en="Before calibrating"/>
   <translation tag="Before load" en="Before load"/>
   <translation tag="Before starting" en="Before starting"/>
   <translation tag="Before the test" en="Before the test"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" en="Calibrating the extruder offset"/>
   <translation tag="Calibrating the motor" en="Calibrating the motor"/>
   <translation tag="Calibrating the probe" en="Calibrating the probe"/>
+  <translation tag="Calibrating tool offsets... {}s" en="Calibrating tool offsets... {}s"/>
   <translation tag="Calibrating toolhead offsets" en="Calibrating toolhead offsets"/>
   <translation tag="Calibrating toolhead park positions" en="Calibrating toolhead park positions"/>
   <translation tag="Calibrating {} axis..." en="Calibrating {} axis..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" en="Measure"/>
   <translation tag="Measure (~{} min)" en="Measure (~{} min)"/>
   <translation tag="Measure again" en="Measure again"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" en="Measure each tool&apos;s nozzle position so all tools print in the same place"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" en="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" en="Measure every tool&apos;s XYZ offset automatically"/>
   <translation tag="Measure from that point to the mark" en="Measure from that point to the mark"/>
@@ -4533,6 +4536,7 @@
   <translation tag="Remove the PEI Sheet" en="Remove the PEI Sheet"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" en="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results"/>
   <translation tag="Remove the build plate" en="Remove the build plate"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." en="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position."/>
   <translation tag="Remove the bypass spool from the toolhead first" en="Remove the bypass spool from the toolhead first"/>
   <translation tag="Remove the debris from the bed, then resume." en="Remove the debris from the bed, then resume."/>
   <translation tag="Remove the filter cover." en="Remove the filter cover."/>
@@ -5078,6 +5082,7 @@
   <translation tag="Settling the belts" en="Settling the belts"/>
   <translation tag="Setup" en="Setup"/>
   <translation tag="Setup Timelapse" en="Setup Timelapse"/>
+  <translation tag="Setup continues once the tool offsets are known." en="Setup continues once the tool offsets are known."/>
   <translation tag="Setup, navigation and gestures" en="Setup, navigation and gestures"/>
   <translation tag="Several printers match - choose yours" en="Several printers match - choose yours"/>
   <translation tag="Several sensor roles name sensors that are not found" en="Several sensor roles name sensors that are not found"/>
@@ -5815,6 +5820,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." en="The nozzle temperature reading is out of range: its sensor is loose or damaged."/>
   <translation tag="The nozzle waited too long; start again." en="The nozzle waited too long; start again."/>
   <translation tag="The number on each color is its backup on runout." en="The number on each color is its backup on runout."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." en="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets."/>
   <translation tag="The old filament would not purge" en="The old filament would not purge"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." en="The part on the bed is too tall to clear. Remove it, then tap Cleared."/>
   <translation tag="The pass stopped" en="The pass stopped"/>
@@ -6335,6 +6341,7 @@
   <translation tag="Tool offsets saved" en="Tool offsets saved"/>
   <translation tag="Tool swap" en="Tool swap"/>
   <translation tag="Tool, runout backup" en="Tool, runout backup"/>
+  <translation tag="ToolOffset" en="ToolOffset"/>
   <translation tag="Toolchange purge" en="Toolchange purge"/>
   <translation tag="Toolhead" en="Toolhead"/>
   <translation tag="Toolhead Calibration Running" en="Toolhead Calibration Running"/>

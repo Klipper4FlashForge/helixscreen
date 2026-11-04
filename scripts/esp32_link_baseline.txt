@@ -52,6 +52,7 @@ src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_led_select.cpp
 src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_printer_identify.cpp  get_wizard_printer_identify_step
 src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_summary.cpp  get_wizard_summary_step
 src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_telemetry.cpp  get_wizard_telemetry_step
+src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_tool_offset.cpp  get_wizard_tool_offset_step
 src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_touch_calibration.cpp  get_wizard_touch_calibration_step
 src/ui/wizard/wizard_step_registry.cpp -> src/ui/wizard/ui_wizard_wifi.cpp  get_wizard_wifi_step
 src/sound/sound_manager.cpp -> src/sound/pwm_sound_backend.cpp  PWMSoundBackend::initialize

@@ -71,12 +71,14 @@ translations:
   AmsIdentify: "Identifier l'AMS"
   Android logcat: Logcat Android
   "Auto Belt Tension": "Tension automatique des courroies"
+  Before calibrating: 'Avant la calibration'
   Both axes: Les deux axes
   "Both belts": "Les deux courroies"
   BrightnessCLI: CLI de luminosité
   CPU: CPU
   CURRENT SELECTION: SÉLECTION ACTUELLE
   Cache Dir: Dossier du cache
+  Calibrating tool offsets... {}s: 'Calibration des décalages d''outil... {}s'
   Chamber Cooling Fan: "Ventilateur de refroidissement de l'enceinte"
   Chamber Heater Fan: "Ventilateur du chauffage de l'enceinte"
   Check filament: Vérifier le filament
@@ -106,6 +108,7 @@ translations:
   MCU: MCU
   Maintaining: Maintien
   'Material Comfort:': 'Confort du matériau :'
+  Measure each tool's nozzle position so all tools print in the same place: 'Mesurer la position de la buse de chaque outil pour que tous impriment au même endroit'
   Memory: Mémoire
   Minutes: Minutes
   Nothing to remap: Rien à réattribuer
@@ -120,13 +123,17 @@ translations:
   'Printing label on {}...': 'Impression de l''étiquette sur {}...'
   Reduce Sensitivity: Réduire la sensibilité
   'Refill the spool, then Resume.': Remplissez la bobine, puis reprenez.
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Retirez le plateau avant de commencer. L''imprimante prendra chaque outil et mesurera la position de sa buse.'
   'Save LED macros from a browser?': 'Enregistrer des macros LED depuis un navigateur ?'
+  Setup continues once the tool offsets are known.: 'La configuration se poursuit une fois les décalages d''outil connus.'
   'Spool {}': 'Bobine {}'
   Summary: Résumé
   Telemetry: Télémétrie
   'The dryer''s spools could not be saved': 'Les bobines du séchoir n''ont pas pu être enregistrées'
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Les décalages sont enregistrés à la fin de la configuration. Vous pouvez recalibrer à tout moment depuis Calibration > Offsets d''outil.'
   The printer did not say how to pick up this toolhead yet. Try again once its filament system has finished connecting.: L'imprimante n'a pas encore indiqué comment prendre cette tête. Réessayez lorsque son système de filament aura fini de se connecter.
   'This address is not one the printer can use. Enter an IP address or a host name.': 'L''imprimante ne peut pas utiliser cette adresse. Saisissez une adresse IP ou un nom d''hôte.'
+  ToolOffset: 'ToolOffset'
   Toolhead jam: "Bourrage de la tête d'outil"
   Where UI sounds play: "Où jouent les sons de l'interface"
   Wifi: WiFi

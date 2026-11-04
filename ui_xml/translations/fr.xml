@@ -682,6 +682,7 @@
   <translation tag="Bed {} / {}" fr="Plateau {} / {}"/>
   <translation tag="Bed {} °C" fr="Plateau {} °C"/>
   <translation tag="Before" fr="Avant"/>
+  <translation tag="Before calibrating" fr="Avant la calibration"/>
   <translation tag="Before load" fr="Avant chargement"/>
   <translation tag="Before starting" fr="Avant de commencer"/>
   <translation tag="Before the test" fr="Avant le test"/>
@@ -877,6 +878,7 @@
   <translation tag="Calibrating the extruder offset" fr="Calibration du décalage de l&apos;extrudeur"/>
   <translation tag="Calibrating the motor" fr="Calibration du moteur"/>
   <translation tag="Calibrating the probe" fr="Calibration de la sonde"/>
+  <translation tag="Calibrating tool offsets... {}s" fr="Calibration des décalages d&apos;outil... {}s"/>
   <translation tag="Calibrating toolhead offsets" fr="Calibration des décalages des têtes d&apos;outil"/>
   <translation tag="Calibrating toolhead park positions" fr="Calibration des positions de parking des têtes d&apos;outil"/>
   <translation tag="Calibrating {} axis..." fr="Calibration de l&apos;axe {}..."/>
@@ -3310,6 +3312,7 @@
   <translation tag="Measure" fr="Mesurer"/>
   <translation tag="Measure (~{} min)" fr="Mesurer (~{} min)"/>
   <translation tag="Measure again" fr="Mesurer à nouveau"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" fr="Mesurer la position de la buse de chaque outil pour que tous impriment au même endroit"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" fr="Mesure l&apos;offset X, Y et Z de chaque tête d&apos;outil (environ 20 minutes)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" fr="Mesure automatiquement l&apos;offset XYZ de chaque outil"/>
   <translation tag="Measure from that point to the mark" fr="Mesurez de ce point jusqu&apos;au repère"/>
@@ -4541,6 +4544,7 @@
   <translation tag="Remove the PEI Sheet" fr="Retirer la plaque PEI"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" fr="Retirez la plaque PEI du plateau, puis recommencez : sonder à travers la plaque donne des résultats erronés"/>
   <translation tag="Remove the build plate" fr="Retirez la plaque d&apos;impression"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." fr="Retirez le plateau avant de commencer. L&apos;imprimante prendra chaque outil et mesurera la position de sa buse."/>
   <translation tag="Remove the bypass spool from the toolhead first" fr="Retirez d&apos;abord la bobine de bypass de la tête d&apos;outil"/>
   <translation tag="Remove the debris from the bed, then resume." fr="Retirez les débris du plateau, puis reprenez."/>
   <translation tag="Remove the filter cover." fr="Retirez le capot du filtre."/>
@@ -5086,6 +5090,7 @@
   <translation tag="Settling the belts" fr="Mise en place des courroies"/>
   <translation tag="Setup" fr="Configuration"/>
   <translation tag="Setup Timelapse" fr="Configurer le timelapse"/>
+  <translation tag="Setup continues once the tool offsets are known." fr="La configuration se poursuit une fois les décalages d&apos;outil connus."/>
   <translation tag="Setup, navigation and gestures" fr="Configuration, navigation et gestes"/>
   <translation tag="Several printers match - choose yours" fr="Plusieurs imprimantes correspondent - choisissez la vôtre"/>
   <translation tag="Several sensor roles name sensors that are not found" fr="Plusieurs rôles de capteur désignent des capteurs introuvables"/>
@@ -5823,6 +5828,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." fr="La mesure de température de la buse est hors plage : son capteur est desserré ou endommagé."/>
   <translation tag="The nozzle waited too long; start again." fr="La buse a attendu trop longtemps ; recommencez."/>
   <translation tag="The number on each color is its backup on runout." fr="Le numéro sur chaque couleur est son secours en fin de filament."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." fr="Les décalages sont enregistrés à la fin de la configuration. Vous pouvez recalibrer à tout moment depuis Calibration &gt; Offsets d&apos;outil."/>
   <translation tag="The old filament would not purge" fr="L&apos;ancien filament n&apos;a pas pu être purgé"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." fr="La pièce sur le plateau est trop haute pour être survolée. Retirez-la, puis touchez « Dégagé »."/>
   <translation tag="The pass stopped" fr="Le passage s&apos;est arrêté"/>
@@ -6343,6 +6349,7 @@
   <translation tag="Tool offsets saved" fr="Offsets d&apos;outil enregistrés"/>
   <translation tag="Tool swap" fr="Changement d&apos;outil"/>
   <translation tag="Tool, runout backup" fr="Outil, secours en fin de filament"/>
+  <translation tag="ToolOffset" fr="ToolOffset"/>
   <translation tag="Toolchange purge" fr="Purge au changement d&apos;outil"/>
   <translation tag="Toolhead" fr="Tête d&apos;outil"/>
   <translation tag="Toolhead Calibration Running" fr="Calibration des têtes d&apos;outil en cours"/>
