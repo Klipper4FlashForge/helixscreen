@@ -15,7 +15,7 @@ on:
   # train/** runs the build before land-main, so a train's image size is known
   # before it reaches main (trains land by ff push, with no PR).
   push:
-    branches: [main, "train/**", "release/**", "!release/1.0"]
+    branches: [main, creator5, "train/**", "release/**", "!release/1.0"]
     paths-ignore: ["docs/**", "**/*.md"]
   # release.yml calls this to ship the firmware. A non-empty release_tag adds a
   # packaging step and uploads the zip as release-esp32-ktouch, which the
