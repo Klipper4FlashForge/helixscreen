@@ -2,12 +2,15 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "helix_sparkline.h"
 
+#include "app_globals.h"
 #include "core/observer_factory.h"
 #include "helix-xml/src/xml/lv_xml.h"
 #include "helix-xml/src/xml/lv_xml_parser.h"
 #include "helix-xml/src/xml/lv_xml_widget.h"
 #include "helix-xml/src/xml/parsers/lv_xml_obj_parser.h"
 #include "performance_state.h"
+#include "printer_state.h"
+#include "temperature_history_manager.h"
 
 #include <spdlog/spdlog.h>
 
@@ -18,8 +21,8 @@ namespace ui {
 
 // HelixSparkline implementation
 
-lv_obj_t* HelixSparkline::create(lv_obj_t* parent, const std::string& source) {
-    auto* impl = new HelixSparkline(source);
+lv_obj_t* HelixSparkline::create(lv_obj_t* parent, HistoryReader reader) {
+    auto* impl = new HelixSparkline(std::move(reader));
     impl->obj_ = lv_obj_create(parent);
     lv_obj_set_user_data(impl->obj_, impl);
     lv_obj_remove_style_all(impl->obj_);
@@ -33,6 +36,20 @@ lv_obj_t* HelixSparkline::create(lv_obj_t* parent, const std::string& source) {
     lv_obj_add_event_cb(impl->obj_, on_draw, LV_EVENT_DRAW_MAIN_END, impl);
     lv_obj_add_event_cb(impl->obj_, on_delete, LV_EVENT_DELETE, impl);
 
+    return impl->obj_;
+}
+
+void HelixSparkline::set_history_reader(lv_obj_t* obj, HistoryReader reader) {
+    auto* impl = static_cast<HelixSparkline*>(lv_obj_get_user_data(obj));
+    impl->history_reader_ = std::move(reader);
+    impl->invalidate_self();
+}
+
+lv_obj_t* HelixSparkline::create(lv_obj_t* parent, const std::string& source) {
+    auto* obj = create(parent, [source]() {
+        return helix::perf::PerformanceState::instance().read_history(source);
+    });
+    auto* impl = static_cast<HelixSparkline*>(lv_obj_get_user_data(obj));
     // perf_history_tick is NOT a never-freed singleton: PerformanceState
     // destroys and recreates its subjects on a printer switch (and between
     // tests). Pass PerformanceState's subject lifetime so this observer
@@ -54,7 +71,49 @@ lv_obj_t* HelixSparkline::create(lv_obj_t* parent, const std::string& source) {
     return impl->obj_;
 }
 
-HelixSparkline::HelixSparkline(const std::string& source) : source_(source) {}
+std::vector<float> HelixSparkline::temperature_history(const std::string& heater) {
+    std::vector<float> values;
+    if (auto* history = get_temperature_history_manager()) {
+        const auto samples = history->get_samples(heater);
+        const size_t begin = samples.size() > 60 ? samples.size() - 60 : 0;
+        values.reserve(samples.size() - begin);
+        for (size_t i = begin; i < samples.size(); ++i) {
+            values.push_back(samples[i].temp_deci / 10.0f);
+        }
+    }
+    return values;
+}
+
+lv_obj_t* HelixSparkline::create_heater(lv_obj_t* parent, bool chamber) {
+    auto* obj = create(parent, [chamber]() {
+        auto& printer_state = get_printer_state();
+        const auto& state = printer_state.temperature_state();
+        // Resolve on each draw: discovery may finish after the panel is built.
+        const std::string heater = chamber ? state.chamber_temperature_source() : "heater_bed";
+        auto history = temperature_history(heater);
+        if (!history.empty())
+            return history;
+
+        // A newly discovered heater may not have reached its first history
+        // sampling interval yet. Seed the chart from the live subject so the
+        // card still shows a flat trace immediately after startup/reconnect.
+        SubjectLifetime lifetime;
+        lv_subject_t* current =
+            chamber ? printer_state.temperature_state().get_chamber_temp_subject(lifetime)
+                    : printer_state.temperature_state().get_bed_temp_subject(lifetime);
+        return std::vector<float>{lv_subject_get_int(current) / 10.0f};
+    });
+    auto* impl = static_cast<HelixSparkline*>(lv_obj_get_user_data(obj));
+    SubjectLifetime lifetime;
+    auto& state = get_printer_state();
+    auto* subject = chamber ? state.temperature_state().get_chamber_temp_subject(lifetime)
+                            : state.temperature_state().get_bed_temp_subject(lifetime);
+    impl->tick_observer_ = helix::ui::observe<int>(
+        subject, impl, [](HelixSparkline* self, int) { self->invalidate_self(); }, lifetime);
+    return obj;
+}
+
+HelixSparkline::HelixSparkline(HistoryReader reader) : history_reader_(std::move(reader)) {}
 
 void HelixSparkline::invalidate_self() {
     if (obj_) {
@@ -68,9 +127,13 @@ void HelixSparkline::on_draw(lv_event_t* e) {
     if (!self || !self->obj_)
         return;
 
-    auto hist = helix::perf::PerformanceState::instance().read_history(self->source_);
-    if (hist.size() < 2)
+    auto hist = self->history_reader_();
+    if (hist.empty())
         return;
+    // Unchanging subjects may have only one recorded value. Show that reading
+    // as a flat trace rather than an empty chart until the temperature changes.
+    if (hist.size() == 1)
+        hist.push_back(hist.front());
 
     lv_area_t area;
     lv_obj_get_coords(self->obj_, &area);
@@ -90,8 +153,11 @@ void HelixSparkline::on_draw(lv_event_t* e) {
         if (v > max_v)
             max_v = v;
     }
-    if (max_v - min_v < 1e-3f)
-        max_v = min_v + 1.0f;
+    if (max_v - min_v < 1.0f) {
+        const float middle = (min_v + max_v) / 2.0f;
+        min_v = middle - 0.5f;
+        max_v = middle + 0.5f;
+    }
 
     lv_layer_t* layer = lv_event_get_layer(e);
     if (!layer)
@@ -134,6 +200,14 @@ namespace {
 
 void* sparkline_xml_create(lv_xml_parser_state_t* state, const char** attrs) {
     lv_obj_t* parent = static_cast<lv_obj_t*>(lv_xml_state_get_parent(state));
+    const char* heater = attrs ? lv_xml_get_value_of(attrs, "heater") : nullptr;
+    if (heater && (strcmp(heater, "bed") == 0 || strcmp(heater, "chamber") == 0)) {
+        return HelixSparkline::create_heater(parent, strcmp(heater, "chamber") == 0);
+    }
+    if (heater && strcmp(heater, "tool") == 0) {
+        // The tool card supplies its resolved hotend and owns rebinding.
+        return HelixSparkline::create(parent, []() { return std::vector<float>{}; });
+    }
     const char* source = nullptr;
     for (int i = 0; attrs && attrs[i]; i += 2) {
         if (strcmp(attrs[i], "source") == 0) {

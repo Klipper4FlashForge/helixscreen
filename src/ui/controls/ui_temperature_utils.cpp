@@ -126,12 +126,12 @@ char* format_temperature_pair_f(float current, float target, char* buffer, size_
     return buffer;
 }
 
-char* format_target_or_off(int target, char* buffer, size_t buffer_size) {
+char* format_target_or_off(int target, char* buffer, size_t buffer_size, bool compact) {
     if (target <= 0) {
-        snprintf(buffer, buffer_size, "—%s", units::display_temp_symbol());
+        snprintf(buffer, buffer_size, "—%s", compact ? "" : units::display_temp_symbol());
     } else {
         snprintf(buffer, buffer_size, "%d%s", in_display_unit(target),
-                 units::display_temp_symbol());
+                 compact ? "°" : units::display_temp_symbol());
     }
     return buffer;
 }

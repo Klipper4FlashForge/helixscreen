@@ -40,6 +40,8 @@ struct SubjectState {
     std::array<std::array<char, kTempBufSize>, kPresetCount> temp_bufs{};
     std::array<helix::Subject, kPresetCount> nozzle_subjects{};
     std::array<std::array<char, kTempBufSize>, kPresetCount> nozzle_bufs{};
+    std::array<helix::Subject, kPresetCount> bed_subjects{};
+    std::array<std::array<char, kTempBufSize>, kPresetCount> bed_bufs{};
     std::array<helix::Subject, kPresetCount> has_macro_subjects{};
     std::array<helix::Subject, kPresetCount> mark_beside_subjects{};
     helix::Subject count_subject{};
@@ -307,6 +309,9 @@ void init_subjects() {
     static constexpr const char* kNozzleSubjects[kPresetCount] = {
         "preset_material_0_nozzle_temp", "preset_material_1_nozzle_temp",
         "preset_material_2_nozzle_temp", "preset_material_3_nozzle_temp"};
+    static constexpr const char* kBedSubjects[kPresetCount] = {
+        "preset_material_0_bed_temp", "preset_material_1_bed_temp", "preset_material_2_bed_temp",
+        "preset_material_3_bed_temp"};
     static constexpr const char* kHasMacroSubjects[kPresetCount] = {
         "preset_material_0_has_macro", "preset_material_1_has_macro", "preset_material_2_has_macro",
         "preset_material_3_has_macro"};
@@ -334,6 +339,12 @@ void init_subjects() {
         s.subjects.publish(kNozzleSubjects[i], &s.nozzle_subjects[i]);
         HELIX_SUBJECT_DEBUG_REGISTER(&s.nozzle_subjects[i], kNozzleSubjects[i],
                                      LV_SUBJECT_TYPE_STRING);
+
+        s.bed_bufs[i][0] = '\0';
+        s.bed_subjects[i].init_string(s.bed_bufs[i].data(), nullptr, s.bed_bufs[i].size(),
+                                      s.bed_bufs[i].data());
+        s.subjects.publish(kBedSubjects[i], &s.bed_subjects[i]);
+        HELIX_SUBJECT_DEBUG_REGISTER(&s.bed_subjects[i], kBedSubjects[i], LV_SUBJECT_TYPE_STRING);
 
         s.has_macro_subjects[i].init_int(0);
         s.subjects.publish(kHasMacroSubjects[i], &s.has_macro_subjects[i]);
@@ -377,6 +388,11 @@ void refresh_subjects() {
         std::snprintf(s.nozzle_bufs[i].data(), s.nozzle_bufs[i].size(), "%s",
                       nozzle_temp_label(i).c_str());
         lv_subject_set_string(&s.nozzle_subjects[i], s.nozzle_bufs[i].data());
+        const auto heater_temps = slot_temps(i);
+        std::snprintf(
+            s.bed_bufs[i].data(), s.bed_bufs[i].size(), "%s",
+            heater_temps ? units::format_display_temp(heater_temps->bed).c_str() : "---");
+        lv_subject_set_string(&s.bed_subjects[i], s.bed_bufs[i].data());
         lv_subject_set_int(&s.has_macro_subjects[i], has_macro(i) ? 1 : 0);
     }
 }
