@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" ko="베드 {} / {}"/>
   <translation tag="Bed {} °C" ko="베드 {} °C"/>
   <translation tag="Before" ko="보정 전"/>
+  <translation tag="Before calibrating" ko="보정하기 전에"/>
   <translation tag="Before load" ko="로드 전"/>
   <translation tag="Before starting" ko="시작하기 전에"/>
   <translation tag="Before the test" ko="테스트 전 안내"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" ko="익스트루더 오프셋 보정 중"/>
   <translation tag="Calibrating the motor" ko="모터 보정 중"/>
   <translation tag="Calibrating the probe" ko="프로브 보정 중"/>
+  <translation tag="Calibrating tool offsets... {}s" ko="툴 오프셋 보정 중... {}초"/>
   <translation tag="Calibrating toolhead offsets" ko="툴헤드 오프셋 보정 중"/>
   <translation tag="Calibrating toolhead park positions" ko="툴헤드 주차 위치 보정 중"/>
   <translation tag="Calibrating {} axis..." ko="{}축 보정 중..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" ko="측정"/>
   <translation tag="Measure (~{} min)" ko="측정 (약 {}분)"/>
   <translation tag="Measure again" ko="다시 측정"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" ko="모든 툴이 같은 위치에 출력하도록 각 툴의 노즐 위치를 측정합니다"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" ko="각 툴헤드의 X, Y, Z 오프셋 측정 (약 20분 소요)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" ko="모든 툴의 XYZ 오프셋 자동 측정"/>
   <translation tag="Measure from that point to the mark" ko="그 지점에서 표시까지 측정하세요"/>
@@ -4237,6 +4240,7 @@
   <translation tag="Printer Setup: Language" ko="프린터 설정: 언어"/>
   <translation tag="Printer Setup: Network" ko="프린터 설정: 네트워크"/>
   <translation tag="Printer Setup: Review" ko="프린터 설정: 검토"/>
+  <translation tag="Printer Setup: Tool Offsets" ko="프린터 설정: 툴 오프셋"/>
   <translation tag="Printer Setup: Touch Calibration" ko="프린터 설정: 터치 보정"/>
   <translation tag="Printer Shutdown" ko="프린터 셧다운"/>
   <translation tag="Printer State" ko="프린터 상태"/>
@@ -4533,6 +4537,7 @@
   <translation tag="Remove the PEI Sheet" ko="PEI 시트 제거"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" ko="베드에서 PEI 시트를 제거한 후 다시 시작하세요: 시트 위에서 프로빙하면 잘못된 결과가 나옵니다"/>
   <translation tag="Remove the build plate" ko="빌드 플레이트 제거"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." ko="시작하기 전에 빌드 플레이트를 제거하세요. 프린터가 각 툴을 집어 노즐 위치를 측정합니다."/>
   <translation tag="Remove the bypass spool from the toolhead first" ko="먼저 툴헤드에서 바이패스 스풀을 제거하세요"/>
   <translation tag="Remove the debris from the bed, then resume." ko="베드 위의 이물질을 제거한 후 재개하세요."/>
   <translation tag="Remove the filter cover." ko="필터 커버를 분리하세요."/>
@@ -5078,6 +5083,7 @@
   <translation tag="Settling the belts" ko="벨트 안정화 중"/>
   <translation tag="Setup" ko="설정"/>
   <translation tag="Setup Timelapse" ko="타임랩스 설정"/>
+  <translation tag="Setup continues once the tool offsets are known." ko="툴 오프셋이 확인되면 설정이 계속됩니다."/>
   <translation tag="Setup, navigation and gestures" ko="설정, 탐색 및 제스처"/>
   <translation tag="Several printers match - choose yours" ko="여러 프린터가 일치합니다 - 사용할 프린터를 선택하세요"/>
   <translation tag="Several sensor roles name sensors that are not found" ko="여러 센서 역할에 찾을 수 없는 센서가 지정되어 있습니다"/>
@@ -5815,6 +5821,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." ko="노즐 온도 측정값이 허용 범위를 벗어났습니다: 센서가 헐거워졌거나 손상되었습니다."/>
   <translation tag="The nozzle waited too long; start again." ko="노즐 대기 시간이 초과되었습니다. 다시 시작하세요."/>
   <translation tag="The number on each color is its backup on runout." ko="각 색상의 번호는 소진 시의 백업입니다."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." ko="오프셋은 설정이 끝날 때 저장됩니다. 보정 &gt; 툴 오프셋에서 언제든지 다시 보정할 수 있습니다."/>
   <translation tag="The old filament would not purge" ko="기존 필라멘트가 퍼지되지 않았습니다"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." ko="베드 위의 출력물이 너무 높아 회피할 수 없습니다. 출력물을 제거한 후 지워짐을 누르세요."/>
   <translation tag="The pass stopped" ko="패스가 중지되었습니다"/>
@@ -6335,6 +6342,7 @@
   <translation tag="Tool offsets saved" ko="툴 오프셋 저장됨"/>
   <translation tag="Tool swap" ko="툴 교체"/>
   <translation tag="Tool, runout backup" ko="툴, 소진 시 백업"/>
+  <translation tag="ToolOffset" ko="툴 오프셋"/>
   <translation tag="Toolchange purge" ko="툴 변경 시 퍼지"/>
   <translation tag="Toolhead" ko="툴헤드"/>
   <translation tag="Toolhead Calibration Running" ko="툴헤드 보정 실행 중"/>

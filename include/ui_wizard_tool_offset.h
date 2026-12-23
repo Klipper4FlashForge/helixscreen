@@ -2,10 +2,9 @@
 
 #pragma once
 
+#include "async_lifetime_guard.h"
 #include "core/subject.h"
 #include "core/timer_guard.h"
-
-#include "async_lifetime_guard.h"
 #include "lvgl/lvgl.h"
 #include "subject_managed_panel.h"
 #include "wizard_step.h"

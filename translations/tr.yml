@@ -708,6 +708,7 @@ translations:
   "Bed {} / {}": "Tabla {} / {}"
   "Bed {} °C": "Tabla {} °C"
   "Before": "Önce"
+  Before calibrating: 'Kalibrasyondan önce'
   Before load: 'Yüklemeden önce'
   "Before starting": "Başlamadan önce"
   "Before the test": "Testten önce"
@@ -905,6 +906,7 @@ translations:
   "Calibrating the extruder offset": "Ekstrüder ofseti kalibre ediliyor"
   "Calibrating the motor": "Motor kalibre ediliyor"
   "Calibrating the probe": "Prob kalibre ediliyor"
+  Calibrating tool offsets... {}s: 'Baskı kafası ofsetleri kalibre ediliyor... {} sn'
   Calibrating toolhead offsets: 'Baskı Kafası ofsetleri kalibre ediliyor'
   Calibrating toolhead park positions: 'Baskı Kafası park konumları kalibre ediliyor'
   "Calibrating {} axis...": "{} ekseni kalibre ediliyor..."
@@ -1484,6 +1486,7 @@ translations:
   "Print hours between nozzle changes. Off hides this meter.": "Nozul değişimleri arasındaki baskı saati. Kapalı olursa sayaç gizlenir."
   "Print hours between rail cleaning and lubrication. Off hides this meter.": "Ray temizliği ve yağlama arasındaki baskı saati. Kapatıldığında bu sayaç gizlenir."
   "Print hours this week and lifetime totals": "Bu haftaki baskı saatleri ve toplam kullanım"
+  Setup continues once the tool offsets are known.: 'Baskı kafası ofsetleri belirlendiğinde kurulum devam eder.'
   "Setup, navigation and gestures": "Kurulum, gezinme ve hareketler"
   "Tap a slot to load or unload it, pick a spool, or edit its details. Your edits stay in step with the printer and Spoolman.": "Filament yüklemek/boşaltmak, makara seçmek veya ayrıntılarını düzenlemek için yuvaya dokunun. Değişiklikler yazıcı ve Spoolman ile eşitlenir."
   "Unload stopped": "Boşaltma durdu"
@@ -3387,6 +3390,7 @@ translations:
   "Measure": "Ölç"
   "Measure (~{} min)": "Ölç (yaklaşık {} dk)"
   "Measure again": "Yeniden ölç"
+  Measure each tool's nozzle position so all tools print in the same place: 'Tüm kafaların aynı konuma basması için her kafanın nozul konumunu ölçün'
   "Measure each toolhead's X, Y and Z offset (about 20 minutes)": "Her baskı kafasının X, Y ve Z ofsetini ölç (yaklaşık 20 dakika)"
   "Measure every tool's XYZ offset automatically": "Her baskı kafasının XYZ ofsetini otomatik ölç"
   Measure from that point to the mark: 'O noktadan işarete kadar ölçün'
@@ -4323,6 +4327,7 @@ translations:
   "Printer Setup: Language": "Yazıcı Kurulumu: Dil"
   "Printer Setup: Network": "Yazıcı Kurulumu: Ağ"
   "Printer Setup: Review": "Yazıcı Kurulumu: Gözden Geçir"
+  'Printer Setup: Tool Offsets': 'Yazıcı Kurulumu: Baskı Kafası Ofsetleri'
   "Printer Setup: Touch Calibration": "Yazıcı Kurulumu: Dokunmatik Kalibrasyonu"
   "Printer Shutdown": "Yazıcı Kapatıldı"
   Printer State: 'Yazıcı Durumu'
@@ -4620,6 +4625,7 @@ translations:
   "Remove the PEI Sheet": "PEI levhayı çıkarın"
   "Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results": "PEI levhayı tabladan çıkarıp yeniden başlayın: levha üzerinden prob ölçümü yapmak hatalı sonuç verir"
   "Remove the build plate": "Baskı plakasını çıkarın"
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Başlamadan önce baskı tablasını çıkarın. Yazıcı her kafayı sırayla alıp nozul konumunu ölçecek.'
   "Remove the bypass spool from the toolhead first": "Önce harici besleme makarasının filamentini baskı kafasından çıkarın"
   "Remove the debris from the bed, then resume.": "Tabladaki kalıntıları temizleyin, ardından devam edin."
   "Remove the filter cover.": "Filtre kapağını çıkarın."
@@ -5930,6 +5936,7 @@ translations:
   "The nozzle temperature reading is out of range: its sensor is loose or damaged.": "Nozul sıcaklık ölçümü aralık dışında: sensör gevşemiş veya hasar görmüş olabilir."
   "The nozzle waited too long; start again.": "Nozul çok uzun süre bekledi; yeniden başlayın."
   The number on each color is its backup on runout.: "Her rengin üzerindeki numara, bittiğindeki yedeğidir."
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Ofsetler kurulum bitince kaydedilir. Kalibrasyon > Baskı Kafası Ofsetleri bölümünden istediğiniz zaman yeniden kalibre edebilirsiniz.'
   "The old filament would not purge": "Eski filament temizlenemedi"
   "The part on the bed is too tall to clear. Remove it, then tap Cleared.": "Tabladaki parça güvenli hareket için çok yüksek. Parçayı çıkarın ve Temizlendi'ye dokunun."
   "The pass stopped": "Deneme durdu"
@@ -6472,6 +6479,7 @@ translations:
   "Tool offsets saved": "Baskı kafası ofsetleri kaydedildi"
   "Tool swap": "Kafa değişimi"
   "Tool, runout backup": "Baskı kafası, filament bitme yedeği"
+  ToolOffset: 'Baskı kafası ofseti'
   "Toolchange purge": "Kafa değişimi sırasında filament temizleme"
   "Toolhead": "Baskı Kafası"
   "Toolhead Calibration Running": "Baskı Kafası Kalibrasyonu Çalışıyor"

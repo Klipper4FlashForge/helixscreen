@@ -49,7 +49,7 @@ std::vector<Step*> steps() {
     v.push_back(get_wizard_ams_identify_step());                // AmsIdentify
     v.push_back(get_wizard_led_select_step());                  // LedSelect
     v.push_back(get_wizard_filament_sensor_select_step());      // FilamentSensor
-    v.push_back(get_wizard_tool_offset_step());                // ToolOffset
+    v.push_back(get_wizard_tool_offset_step());                 // ToolOffset
     v.push_back(helix::wizard::get_wizard_preferences_step());  // Preferences
     v.push_back(get_wizard_summary_step());                     // Summary
     v.push_back(get_wizard_telemetry_step());                   // Telemetry

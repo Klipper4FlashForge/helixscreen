@@ -726,6 +726,7 @@
   <translation tag="Bed {} / {}" pl="Stół {} / {}"/>
   <translation tag="Bed {} °C" pl="Stół {} °C"/>
   <translation tag="Before" pl="Przed"/>
+  <translation tag="Before calibrating" pl="Przed kalibracją"/>
   <translation tag="Before load" pl="Przed załadowaniem"/>
   <translation tag="Before starting" pl="Przed startem"/>
   <translation tag="Before the test" pl="Przed testem"/>
@@ -921,6 +922,7 @@
   <translation tag="Calibrating the extruder offset" pl="Kalibracja przesunięcia ekstrudera"/>
   <translation tag="Calibrating the motor" pl="Kalibracja silnika"/>
   <translation tag="Calibrating the probe" pl="Kalibracja sondy"/>
+  <translation tag="Calibrating tool offsets... {}s" pl="Kalibracja offsetów narzędzi... {}s"/>
   <translation tag="Calibrating toolhead offsets" pl="Kalibracja przesunięć głowic"/>
   <translation tag="Calibrating toolhead park positions" pl="Kalibracja pozycji parkowania głowic"/>
   <translation tag="Calibrating {} axis..." pl="Kalibracja osi {}..."/>
@@ -3362,6 +3364,7 @@
   <translation tag="Measure" pl="Mierz"/>
   <translation tag="Measure (~{} min)" pl="Mierz (~{} min)"/>
   <translation tag="Measure again" pl="Zmierz ponownie"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" pl="Zmierz pozycję dyszy każdego narzędzia, aby wszystkie drukowały w tym samym miejscu"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" pl="Zmierz offset X, Y i Z każdej głowicy (ok. 20 minut)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" pl="Automatycznie zmierz offset XYZ każdego narzędzia"/>
   <translation tag="Measure from that point to the mark" pl="Zmierz od tego punktu do znaku"/>
@@ -4306,6 +4309,7 @@
   <translation tag="Printer Setup: Language" pl="Konfiguracja drukarki: język"/>
   <translation tag="Printer Setup: Network" pl="Konfiguracja drukarki: sieć"/>
   <translation tag="Printer Setup: Review" pl="Konfiguracja drukarki: podsumowanie"/>
+  <translation tag="Printer Setup: Tool Offsets" pl="Konfiguracja drukarki: Offsety narzędzi"/>
   <translation tag="Printer Setup: Touch Calibration" pl="Konfiguracja drukarki: kalibracja dotyku"/>
   <translation tag="Printer Shutdown" pl="Wyłączenie drukarki"/>
   <translation tag="Printer State" pl="Stan drukarki"/>
@@ -4605,6 +4609,7 @@
   <translation tag="Remove the PEI Sheet" pl="Zdejmij płytę PEI"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" pl="Zdejmij płytę PEI ze stołu, potem zacznij ponownie: pomiar przez płytę daje błędne wyniki"/>
   <translation tag="Remove the build plate" pl="Zdejmij płytę roboczą"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." pl="Przed rozpoczęciem zdejmij płytę roboczą. Drukarka pobierze kolejno każde narzędzie i zmierzy pozycję jego dyszy."/>
   <translation tag="Remove the bypass spool from the toolhead first" pl="Najpierw wyjmij szpulę obejściową z głowicy"/>
   <translation tag="Remove the debris from the bed, then resume." pl="Usuń zanieczyszczenia ze stołu, potem wznów."/>
   <translation tag="Remove the filter cover." pl="Zdejmij osłonę filtra."/>
@@ -5150,6 +5155,7 @@
   <translation tag="Settling the belts" pl="Układanie pasków"/>
   <translation tag="Setup" pl="Konfiguracja"/>
   <translation tag="Setup Timelapse" pl="Konfiguruj timelapse"/>
+  <translation tag="Setup continues once the tool offsets are known." pl="Konfiguracja będzie kontynuowana, gdy offsety narzędzi będą znane."/>
   <translation tag="Setup, navigation and gestures" pl="Konfiguracja, nawigacja i gesty"/>
   <translation tag="Several printers match - choose yours" pl="Pasuje kilka drukarek — wybierz swoją"/>
   <translation tag="Several sensor roles name sensors that are not found" pl="Kilka ról czujników wskazuje czujniki, których nie znaleziono"/>
@@ -5887,6 +5893,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." pl="Odczyt temperatury dyszy poza zakresem: czujnik jest luźny lub uszkodzony."/>
   <translation tag="The nozzle waited too long; start again." pl="Dysza czekała za długo; zacznij ponownie."/>
   <translation tag="The number on each color is its backup on runout." pl="Numer na każdym kolorze to jego zapas po końcu filamentu."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." pl="Offsety są zapisywane po zakończeniu konfiguracji. Ponowną kalibrację można wykonać w Kalibracja &gt; Offsety narzędzi."/>
   <translation tag="The old filament would not purge" pl="Nie udało się wypłukać starego filamentu"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." pl="Część na stole jest za wysoka, by ją ominąć. Zdejmij ją, potem dotknij Usunięto."/>
   <translation tag="The pass stopped" pl="Przebieg został zatrzymany"/>
@@ -6407,6 +6414,7 @@
   <translation tag="Tool offsets saved" pl="Zapisano offsety narzędzi"/>
   <translation tag="Tool swap" pl="Zamiana narzędzia"/>
   <translation tag="Tool, runout backup" pl="Narzędzie, zapas po końcu filamentu"/>
+  <translation tag="ToolOffset" pl="Offset narzędzia"/>
   <translation tag="Toolchange purge" pl="Płukanie przy zmianie narzędzia"/>
   <translation tag="Toolhead" pl="Głowica"/>
   <translation tag="Toolhead Calibration Running" pl="Trwa kalibracja głowicy"/>

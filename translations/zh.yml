@@ -4392,6 +4392,7 @@ translations:
   'Printer Setup: Language': 打印机设置：语言
   'Printer Setup: Network': 打印机设置：网络
   'Printer Setup: Review': 打印机设置：检查
+  'Printer Setup: Tool Offsets': '打印机设置：工具偏移'
   'Printer Setup: Touch Calibration': 打印机设置：触摸校准
   Printer Shutdown: 打印机关机
   Printer State: '打印机状态'

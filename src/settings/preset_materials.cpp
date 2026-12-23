@@ -389,9 +389,8 @@ void refresh_subjects() {
                       nozzle_temp_label(i).c_str());
         lv_subject_set_string(&s.nozzle_subjects[i], s.nozzle_bufs[i].data());
         const auto heater_temps = slot_temps(i);
-        std::snprintf(
-            s.bed_bufs[i].data(), s.bed_bufs[i].size(), "%s",
-            heater_temps ? units::format_display_temp(heater_temps->bed).c_str() : "---");
+        std::snprintf(s.bed_bufs[i].data(), s.bed_bufs[i].size(), "%s",
+                      heater_temps ? units::format_display_temp(heater_temps->bed).c_str() : "---");
         lv_subject_set_string(&s.bed_subjects[i], s.bed_bufs[i].data());
         lv_subject_set_int(&s.has_macro_subjects[i], has_macro(i) ? 1 : 0);
     }

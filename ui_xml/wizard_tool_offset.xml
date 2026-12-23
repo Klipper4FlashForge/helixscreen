@@ -64,9 +64,7 @@
 
       <!-- Cancel (only while the macro runs): M112 + firmware_restart, the
            macro blocks the gcode queue so nothing softer stops it -->
-      <ui_button name="cancel_tool_offset_btn"
-                 width="50%" height="#button_height" text="Stop"
-                 variant="danger">
+      <ui_button name="cancel_tool_offset_btn" width="50%" height="#button_height" text="Stop" variant="danger">
         <event_cb trigger="clicked" callback="on_cancel_tool_offset"/>
         <bind_flag_if_eq subject="wizard_tool_offset_active" flag="hidden" ref_value="0"/>
       </ui_button>

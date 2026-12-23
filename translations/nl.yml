@@ -711,6 +711,7 @@ translations:
   Bed {} / {}: Bed {} / {}
   Bed {} °C: Bed {} °C
   Before: Voor
+  Before calibrating: 'Voor het kalibreren'
   Before load: 'Voor laden'
   Before starting: Voor het starten
   Before the test: Voor de test
@@ -909,6 +910,7 @@ translations:
   Calibrating the extruder offset: Extruderoffset kalibreren
   Calibrating the motor: Motor kalibreren
   Calibrating the probe: Probe kalibreren
+  Calibrating tool offsets... {}s: 'Tool-offsets kalibreren... {}s'
   Calibrating toolhead offsets: 'Printkop-offsets kalibreren'
   Calibrating toolhead park positions: 'Parkeerposities van printkoppen kalibreren'
   Calibrating {} axis...: '{}-as kalibreren...'
@@ -1492,6 +1494,7 @@ translations:
   Print hours between nozzle changes. Off hides this meter.: Printuren tussen nozzlewissels. Uit verbergt deze meter.
   Print hours between rail cleaning and lubrication. Off hides this meter.: Printuren tussen het reinigen en smeren van de rails. Uit verbergt deze meter.
   Print hours this week and lifetime totals: Printuren deze week en totalen
+  Setup continues once the tool offsets are known.: 'De installatie gaat verder zodra de tool-offsets bekend zijn.'
   Setup, navigation and gestures: Installatie, navigatie en gebaren
   Tap a slot to load or unload it, pick a spool, or edit its details. Your edits stay in step with the printer and Spoolman.: Tik op een slot om het te laden of ontladen, een spoel te kiezen of de details te bewerken. Je wijzigingen blijven gelijk met de printer en Spoolman.
   Unload stopped: Ontladen gestopt
@@ -3512,6 +3515,7 @@ translations:
   Measure: Meten
   Measure (~{} min): Meten (~{} min)
   Measure again: Opnieuw meten
+  Measure each tool's nozzle position so all tools print in the same place: 'Meet de nozzlepositie van elke tool, zodat alle tools op dezelfde plek printen'
   Measure each toolhead's X, Y and Z offset (about 20 minutes): Meet de X-, Y- en Z-offset van elke printkop (ongeveer 20 minuten)
   Measure every tool's XYZ offset automatically: Meet de XYZ-offset van elke tool automatisch
   Measure from that point to the mark: 'Meet van dat punt tot de markering'
@@ -4476,6 +4480,7 @@ translations:
   'Printer Setup: Language': 'Printer instellen: Taal'
   'Printer Setup: Network': 'Printer instellen: Netwerk'
   'Printer Setup: Review': 'Printer instellen: Controle'
+  'Printer Setup: Tool Offsets': 'Printerinstallatie: Tool-offsets'
   'Printer Setup: Touch Calibration': 'Printer instellen: Touchkalibratie'
   Printer Shutdown: Printer uitgeschakeld
   Printer State: Printerstatus
@@ -4779,6 +4784,7 @@ translations:
   Remove the PEI Sheet: Verwijder de PEI-plaat
   'Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results': 'Verwijder de PEI-plaat van het bed en begin opnieuw: meten door de plaat geeft verkeerde resultaten'
   Remove the build plate: Verwijder de printplaat
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Verwijder de bouwplaat voordat u begint. De printer pakt elke tool op en meet de nozzlepositie.'
   Remove the bypass spool from the toolhead first: Verwijder eerst de bypass-spoel uit de printkop
   Remove the debris from the bed, then resume.: Verwijder het vuil van het bed en hervat dan.
   Remove the filter cover.: Verwijder de filterkap.
@@ -6117,6 +6123,7 @@ translations:
   'The nozzle temperature reading is out of range: its sensor is loose or damaged.': 'De nozzletemperatuurmeting is buiten bereik: de sensor zit los of is beschadigd.'
   The nozzle waited too long; start again.: De nozzle wachtte te lang; begin opnieuw.
   The number on each color is its backup on runout.: "Het nummer op elke kleur is de reserve bij runout."
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'De offsets worden opgeslagen wanneer de installatie klaar is. Kalibreer opnieuw wanneer u wilt via Kalibratie > Tool-offsets.'
   The old filament would not purge: Het oude filament wilde niet purgen
   The part on the bed is too tall to clear. Remove it, then tap Cleared.: Het onderdeel op het bed is te hoog om over te bewegen. Verwijder het en tik dan op Vrijgemaakt.
   The pass stopped: De doorgang is gestopt
@@ -6708,6 +6715,7 @@ translations:
   Tool offsets saved: Tool-offsets opgeslagen
   Tool swap: Toolwissel
   Tool, runout backup: Tool, reserve bij runout
+  ToolOffset: 'Tool-offset'
   Toolchange purge: Toolwissel-purge
   Toolhead: Printkop
   Toolhead Calibration Running: Printkopkalibratie bezig

@@ -57,15 +57,14 @@ static int spdlog_level_to_index(spdlog::level::level_enum level) {
 // font and no zh/ja/ko pack (scripts/esp32_stage_assets.py, CJK_LOCALES). A saved
 // zh/ja/ko there reads as English. Settings store the code, so an index is
 // never persisted.
-static const char* kLanguageCodes[] = {"en", "en-GB", "de", "fr", "es", "pt",
-                                       "it", "pl",    "tr", "nl", "zh", "ja", "ko"};
+static const char* kLanguageCodes[] = {"en", "en-GB", "de", "fr", "es", "pt", "it",
+                                       "pl", "tr",    "nl", "zh", "ja", "ko"};
 static const int kLanguageCount = HELIX_HAS_CJK ? 13 : 10;
 static const char* kLanguageOptionsText =
-    HELIX_HAS_CJK
-        ? "English\nEnglish (UK)\nDeutsch\nFrançais\nEspañol\nPortuguês\nItaliano"
-          "\nPolski\nTürkçe\nNederlands\n中文\n日本語\n한국어"
-        : "English\nEnglish (UK)\nDeutsch\nFrançais\nEspañol\nPortuguês\nItaliano"
-          "\nPolski\nTürkçe\nNederlands";
+    HELIX_HAS_CJK ? "English\nEnglish (UK)\nDeutsch\nFrançais\nEspañol\nPortuguês\nItaliano"
+                    "\nPolski\nTürkçe\nNederlands\n中文\n日本語\n한국어"
+                  : "English\nEnglish (UK)\nDeutsch\nFrançais\nEspañol\nPortuguês\nItaliano"
+                    "\nPolski\nTürkçe\nNederlands";
 
 using settings::Scope;
 // Row order is SystemSettingsManager::Key.

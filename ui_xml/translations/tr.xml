@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" tr="Tabla {} / {}"/>
   <translation tag="Bed {} °C" tr="Tabla {} °C"/>
   <translation tag="Before" tr="Önce"/>
+  <translation tag="Before calibrating" tr="Kalibrasyondan önce"/>
   <translation tag="Before load" tr="Yüklemeden önce"/>
   <translation tag="Before starting" tr="Başlamadan önce"/>
   <translation tag="Before the test" tr="Testten önce"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" tr="Ekstrüder ofseti kalibre ediliyor"/>
   <translation tag="Calibrating the motor" tr="Motor kalibre ediliyor"/>
   <translation tag="Calibrating the probe" tr="Prob kalibre ediliyor"/>
+  <translation tag="Calibrating tool offsets... {}s" tr="Baskı kafası ofsetleri kalibre ediliyor... {} sn"/>
   <translation tag="Calibrating toolhead offsets" tr="Baskı Kafası ofsetleri kalibre ediliyor"/>
   <translation tag="Calibrating toolhead park positions" tr="Baskı Kafası park konumları kalibre ediliyor"/>
   <translation tag="Calibrating {} axis..." tr="{} ekseni kalibre ediliyor..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" tr="Ölç"/>
   <translation tag="Measure (~{} min)" tr="Ölç (yaklaşık {} dk)"/>
   <translation tag="Measure again" tr="Yeniden ölç"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" tr="Tüm kafaların aynı konuma basması için her kafanın nozul konumunu ölçün"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" tr="Her baskı kafasının X, Y ve Z ofsetini ölç (yaklaşık 20 dakika)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" tr="Her baskı kafasının XYZ ofsetini otomatik ölç"/>
   <translation tag="Measure from that point to the mark" tr="O noktadan işarete kadar ölçün"/>
@@ -4237,6 +4240,7 @@
   <translation tag="Printer Setup: Language" tr="Yazıcı Kurulumu: Dil"/>
   <translation tag="Printer Setup: Network" tr="Yazıcı Kurulumu: Ağ"/>
   <translation tag="Printer Setup: Review" tr="Yazıcı Kurulumu: Gözden Geçir"/>
+  <translation tag="Printer Setup: Tool Offsets" tr="Yazıcı Kurulumu: Baskı Kafası Ofsetleri"/>
   <translation tag="Printer Setup: Touch Calibration" tr="Yazıcı Kurulumu: Dokunmatik Kalibrasyonu"/>
   <translation tag="Printer Shutdown" tr="Yazıcı Kapatıldı"/>
   <translation tag="Printer State" tr="Yazıcı Durumu"/>
@@ -4533,6 +4537,7 @@
   <translation tag="Remove the PEI Sheet" tr="PEI levhayı çıkarın"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" tr="PEI levhayı tabladan çıkarıp yeniden başlayın: levha üzerinden prob ölçümü yapmak hatalı sonuç verir"/>
   <translation tag="Remove the build plate" tr="Baskı plakasını çıkarın"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." tr="Başlamadan önce baskı tablasını çıkarın. Yazıcı her kafayı sırayla alıp nozul konumunu ölçecek."/>
   <translation tag="Remove the bypass spool from the toolhead first" tr="Önce harici besleme makarasının filamentini baskı kafasından çıkarın"/>
   <translation tag="Remove the debris from the bed, then resume." tr="Tabladaki kalıntıları temizleyin, ardından devam edin."/>
   <translation tag="Remove the filter cover." tr="Filtre kapağını çıkarın."/>
@@ -5078,6 +5083,7 @@
   <translation tag="Settling the belts" tr="Kayışlar dengeleniyor"/>
   <translation tag="Setup" tr="Kurulum"/>
   <translation tag="Setup Timelapse" tr="Hızlandırılmış çekimi kur"/>
+  <translation tag="Setup continues once the tool offsets are known." tr="Baskı kafası ofsetleri belirlendiğinde kurulum devam eder."/>
   <translation tag="Setup, navigation and gestures" tr="Kurulum, gezinme ve hareketler"/>
   <translation tag="Several printers match - choose yours" tr="Birden fazla yazıcı eşleşti; kendi yazıcınızı seçin"/>
   <translation tag="Several sensor roles name sensors that are not found" tr="Birden fazla sensör rolü bulunamayan sensörleri gösteriyor"/>
@@ -5815,6 +5821,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." tr="Nozul sıcaklık ölçümü aralık dışında: sensör gevşemiş veya hasar görmüş olabilir."/>
   <translation tag="The nozzle waited too long; start again." tr="Nozul çok uzun süre bekledi; yeniden başlayın."/>
   <translation tag="The number on each color is its backup on runout." tr="Her rengin üzerindeki numara, bittiğindeki yedeğidir."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." tr="Ofsetler kurulum bitince kaydedilir. Kalibrasyon &gt; Baskı Kafası Ofsetleri bölümünden istediğiniz zaman yeniden kalibre edebilirsiniz."/>
   <translation tag="The old filament would not purge" tr="Eski filament temizlenemedi"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." tr="Tabladaki parça güvenli hareket için çok yüksek. Parçayı çıkarın ve Temizlendi&apos;ye dokunun."/>
   <translation tag="The pass stopped" tr="Deneme durdu"/>
@@ -6335,6 +6342,7 @@
   <translation tag="Tool offsets saved" tr="Baskı kafası ofsetleri kaydedildi"/>
   <translation tag="Tool swap" tr="Kafa değişimi"/>
   <translation tag="Tool, runout backup" tr="Baskı kafası, filament bitme yedeği"/>
+  <translation tag="ToolOffset" tr="Baskı kafası ofseti"/>
   <translation tag="Toolchange purge" tr="Kafa değişimi sırasında filament temizleme"/>
   <translation tag="Toolhead" tr="Baskı Kafası"/>
   <translation tag="Toolhead Calibration Running" tr="Baskı Kafası Kalibrasyonu Çalışıyor"/>

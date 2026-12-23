@@ -113,5 +113,6 @@ wizard_region_units.xml
 wizard_screen_power.xml
 wizard_summary.xml
 wizard_telemetry.xml
+wizard_tool_offset.xml
 wizard_touch_calibration.xml
 wizard_wifi_setup.xml

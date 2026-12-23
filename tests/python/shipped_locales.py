@@ -14,4 +14,6 @@ def shipped_locale_codes() -> set[str]:
     assert block, "kLanguageCodes not found in system_settings_manager.cpp"
     codes = set(re.findall(r'"([A-Za-z-]+)"', block.group(1)))
     assert len(codes) >= 8, f"language list looks wrong: {sorted(codes)}"
-    return codes
+    # Creator 5 fork: Russian is off the menu, but ru.yml stays in the tree and a
+    # saved "ru" still renders in it, so its catalog is held to the same coverage.
+    return codes | {"ru"}

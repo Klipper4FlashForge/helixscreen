@@ -675,6 +675,7 @@
   <translation tag="Bed {} / {}" nl="Bed {} / {}"/>
   <translation tag="Bed {} °C" nl="Bed {} °C"/>
   <translation tag="Before" nl="Voor"/>
+  <translation tag="Before calibrating" nl="Voor het kalibreren"/>
   <translation tag="Before load" nl="Voor laden"/>
   <translation tag="Before starting" nl="Voor het starten"/>
   <translation tag="Before the test" nl="Voor de test"/>
@@ -870,6 +871,7 @@
   <translation tag="Calibrating the extruder offset" nl="Extruderoffset kalibreren"/>
   <translation tag="Calibrating the motor" nl="Motor kalibreren"/>
   <translation tag="Calibrating the probe" nl="Probe kalibreren"/>
+  <translation tag="Calibrating tool offsets... {}s" nl="Tool-offsets kalibreren... {}s"/>
   <translation tag="Calibrating toolhead offsets" nl="Printkop-offsets kalibreren"/>
   <translation tag="Calibrating toolhead park positions" nl="Parkeerposities van printkoppen kalibreren"/>
   <translation tag="Calibrating {} axis..." nl="{}-as kalibreren..."/>
@@ -3302,6 +3304,7 @@
   <translation tag="Measure" nl="Meten"/>
   <translation tag="Measure (~{} min)" nl="Meten (~{} min)"/>
   <translation tag="Measure again" nl="Opnieuw meten"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" nl="Meet de nozzlepositie van elke tool, zodat alle tools op dezelfde plek printen"/>
   <translation tag="Measure each toolhead&apos;s X, Y and Z offset (about 20 minutes)" nl="Meet de X-, Y- en Z-offset van elke printkop (ongeveer 20 minuten)"/>
   <translation tag="Measure every tool&apos;s XYZ offset automatically" nl="Meet de XYZ-offset van elke tool automatisch"/>
   <translation tag="Measure from that point to the mark" nl="Meet van dat punt tot de markering"/>
@@ -4237,6 +4240,7 @@
   <translation tag="Printer Setup: Language" nl="Printer instellen: Taal"/>
   <translation tag="Printer Setup: Network" nl="Printer instellen: Netwerk"/>
   <translation tag="Printer Setup: Review" nl="Printer instellen: Controle"/>
+  <translation tag="Printer Setup: Tool Offsets" nl="Printerinstallatie: Tool-offsets"/>
   <translation tag="Printer Setup: Touch Calibration" nl="Printer instellen: Touchkalibratie"/>
   <translation tag="Printer Shutdown" nl="Printer uitgeschakeld"/>
   <translation tag="Printer State" nl="Printerstatus"/>
@@ -4533,6 +4537,7 @@
   <translation tag="Remove the PEI Sheet" nl="Verwijder de PEI-plaat"/>
   <translation tag="Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results" nl="Verwijder de PEI-plaat van het bed en begin opnieuw: meten door de plaat geeft verkeerde resultaten"/>
   <translation tag="Remove the build plate" nl="Verwijder de printplaat"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." nl="Verwijder de bouwplaat voordat u begint. De printer pakt elke tool op en meet de nozzlepositie."/>
   <translation tag="Remove the bypass spool from the toolhead first" nl="Verwijder eerst de bypass-spoel uit de printkop"/>
   <translation tag="Remove the debris from the bed, then resume." nl="Verwijder het vuil van het bed en hervat dan."/>
   <translation tag="Remove the filter cover." nl="Verwijder de filterkap."/>
@@ -5078,6 +5083,7 @@
   <translation tag="Settling the belts" nl="Riemen laten zetten"/>
   <translation tag="Setup" nl="Instellen"/>
   <translation tag="Setup Timelapse" nl="Timelapse instellen"/>
+  <translation tag="Setup continues once the tool offsets are known." nl="De installatie gaat verder zodra de tool-offsets bekend zijn."/>
   <translation tag="Setup, navigation and gestures" nl="Installatie, navigatie en gebaren"/>
   <translation tag="Several printers match - choose yours" nl="Meerdere printers komen overeen - kies de jouwe"/>
   <translation tag="Several sensor roles name sensors that are not found" nl="Meerdere sensorrollen verwijzen naar sensoren die niet gevonden zijn"/>
@@ -5815,6 +5821,7 @@
   <translation tag="The nozzle temperature reading is out of range: its sensor is loose or damaged." nl="De nozzletemperatuurmeting is buiten bereik: de sensor zit los of is beschadigd."/>
   <translation tag="The nozzle waited too long; start again." nl="De nozzle wachtte te lang; begin opnieuw."/>
   <translation tag="The number on each color is its backup on runout." nl="Het nummer op elke kleur is de reserve bij runout."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." nl="De offsets worden opgeslagen wanneer de installatie klaar is. Kalibreer opnieuw wanneer u wilt via Kalibratie &gt; Tool-offsets."/>
   <translation tag="The old filament would not purge" nl="Het oude filament wilde niet purgen"/>
   <translation tag="The part on the bed is too tall to clear. Remove it, then tap Cleared." nl="Het onderdeel op het bed is te hoog om over te bewegen. Verwijder het en tik dan op Vrijgemaakt."/>
   <translation tag="The pass stopped" nl="De doorgang is gestopt"/>
@@ -6335,6 +6342,7 @@
   <translation tag="Tool offsets saved" nl="Tool-offsets opgeslagen"/>
   <translation tag="Tool swap" nl="Toolwissel"/>
   <translation tag="Tool, runout backup" nl="Tool, reserve bij runout"/>
+  <translation tag="ToolOffset" nl="Tool-offset"/>
   <translation tag="Toolchange purge" nl="Toolwissel-purge"/>
   <translation tag="Toolhead" nl="Printkop"/>
   <translation tag="Toolhead Calibration Running" nl="Printkopkalibratie bezig"/>

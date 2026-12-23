@@ -17,6 +17,7 @@
   <translation tag="Auto-Replenish is turned on for this switch and off again after." en-GB="Auto-Replenish is turned on for this switch and off again after."/>
   <translation tag="Average draw while printing, in watts" en-GB="Average draw while printing, in watts"/>
   <translation tag="Bed Leveling" en-GB="Bed Levelling"/>
+  <translation tag="Before calibrating" en-GB="Before calibrating"/>
   <translation tag="Bluetooth initialization failed" en-GB="Bluetooth initialisation failed"/>
   <translation tag="Bluetooth not initialized" en-GB="Bluetooth not initialised"/>
   <translation tag="Browse catalog..." en-GB="Browse catalogue..."/>
@@ -24,6 +25,7 @@
   <translation tag="CANCELED" en-GB="CANCELLED"/>
   <translation tag="COLOR SENSORS" en-GB="COLOUR SENSORS"/>
   <translation tag="Calibrate input shaping to reduce ringing artifacts in prints" en-GB="Calibrate input shaping to reduce ringing artefacts in prints"/>
+  <translation tag="Calibrating tool offsets... {}s" en-GB="Calibrating tool offsets... {}s"/>
   <translation tag="Calibration canceled." en-GB="Calibration cancelled."/>
   <translation tag="Canceled" en-GB="Cancelled"/>
   <translation tag="Canceled From" en-GB="Cancelled From"/>
@@ -99,6 +101,7 @@
   <translation tag="Manual Bed Leveling" en-GB="Manual Bed Levelling"/>
   <translation tag="Map to closest colors with matching material" en-GB="Map to closest colours with matching material"/>
   <translation tag="Material not recognized" en-GB="Material not recognised"/>
+  <translation tag="Measure each tool&apos;s nozzle position so all tools print in the same place" en-GB="Measure each tool&apos;s nozzle position so all tools print in the same place"/>
   <translation tag="Multi-Color" en-GB="Multi-Colour"/>
   <translation tag="My Spools" en-GB="My Spools"/>
   <translation tag="Neutralize Tension" en-GB="Neutralise Tension"/>
@@ -126,6 +129,7 @@
   <translation tag="Print Canceled" en-GB="Print Cancelled"/>
   <translation tag="Print Cost" en-GB="Print Cost"/>
   <translation tag="Print canceled" en-GB="Print cancelled"/>
+  <translation tag="Printer Setup: Tool Offsets" en-GB="Printer Setup: Tool Offsets"/>
   <translation tag="Printer is not ready. Please wait for initialization." en-GB="Printer is not ready. Please wait for initialisation."/>
   <translation tag="Printer power" en-GB="Printer power"/>
   <translation tag="Probe the screws" en-GB="Probe the screws"/>
@@ -133,6 +137,7 @@
   <translation tag="Reaches {:g} mm from the center, past this printer&apos;s {:g} mm radius." en-GB="Reaches {:g} mm from the centre, past this printer&apos;s {:g} mm radius."/>
   <translation tag="Reduce ringing and ghosting artifacts" en-GB="Reduce ringing and ghosting artefacts"/>
   <translation tag="Reduce vibration artifacts like ringing and ghosting" en-GB="Reduce vibration artefacts like ringing and ghosting"/>
+  <translation tag="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position." en-GB="Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position."/>
   <translation tag="Replenish ignores color" en-GB="Replenish ignores colour"/>
   <translation tag="Resume canceled" en-GB="Resume cancelled"/>
   <translation tag="Run the check" en-GB="Run the check"/>
@@ -141,6 +146,7 @@
   <translation tag="Set the filament type and color by hand for this slot. If the tag should be readable, re-seat the spool with its label facing the reader once the box is idle" en-GB="Set the filament type and colour by hand for this slot. If the tag should be readable, re-seat the spool with its label facing the reader once the box is idle"/>
   <translation tag="Set this to Spoolman&apos;s currency if you use both." en-GB="Set this to Spoolman&apos;s currency if you use both."/>
   <translation tag="Set to {} in the config, outside this control&apos;s range" en-GB="Set to {} in the config, outside this control&apos;s range"/>
+  <translation tag="Setup continues once the tool offsets are known." en-GB="Setup continues once the tool offsets are known."/>
   <translation tag="Show sliced colors" en-GB="Show sliced colours"/>
   <translation tag="Shows how far to turn each screw" en-GB="Shows how far to turn each screw"/>
   <translation tag="Shows which way and how far to turn each one" en-GB="Shows which way and how far to turn each one"/>
@@ -161,6 +167,7 @@
   <translation tag="The dryer&apos;s spools could not be saved" en-GB="The dryer&apos;s spools could not be saved"/>
   <translation tag="The lane settings weren&apos;t changed, and the spool wasn&apos;t saved. Change the spool again to save it." en-GB="The lane settings weren&apos;t changed, and the spool wasn&apos;t saved. Change the spool again to save it."/>
   <translation tag="The number on each color is its backup on runout." en-GB="The number on each colour is its backup on runout."/>
+  <translation tag="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets." en-GB="The offsets are saved when setup finishes. Recalibrate anytime from Calibration &gt; Tool Offsets."/>
   <translation tag="The print is canceled and you judge the strips printed so far." en-GB="The print is cancelled and you judge the strips printed so far."/>
   <translation tag="The print is canceled and you pick the best band from what has printed so far." en-GB="The print is cancelled and you pick the best band from what has printed so far."/>
   <translation tag="The printable size in millimeters (X × Y × Z), from the axis limits in the printer&apos;s Klipper config." en-GB="The printable size in millimetres (X × Y × Z), from the axis limits in the printer&apos;s Klipper config."/>
@@ -175,6 +182,7 @@
   <translation tag="This unit has no calibration" en-GB="This unit has no calibration"/>
   <translation tag="This wait ends only at its temperature: canceling takes an emergency stop and a firmware restart." en-GB="This wait ends only at its temperature: cancelling takes an emergency stop and a firmware restart."/>
   <translation tag="Thread" en-GB="Thread"/>
+  <translation tag="ToolOffset" en-GB="ToolOffset"/>
   <translation tag="Translucent" en-GB="Translucent"/>
   <translation tag="Try again in a moment." en-GB="Try again in a moment."/>
   <translation tag="Turn the screws, then probe again until the bed is level" en-GB="Turn the screws, then probe again until the bed is level"/>

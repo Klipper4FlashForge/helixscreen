@@ -714,6 +714,7 @@ translations:
   Bed {} / {}: Stół {} / {}
   Bed {} °C: Stół {} °C
   Before: Przed
+  Before calibrating: 'Przed kalibracją'
   Before load: 'Przed załadowaniem'
   Before starting: Przed startem
   Before the test: Przed testem
@@ -912,6 +913,7 @@ translations:
   Calibrating the extruder offset: "Kalibracja przesunięcia ekstrudera"
   Calibrating the motor: "Kalibracja silnika"
   Calibrating the probe: "Kalibracja sondy"
+  Calibrating tool offsets... {}s: 'Kalibracja offsetów narzędzi... {}s'
   Calibrating toolhead offsets: 'Kalibracja przesunięć głowic'
   Calibrating toolhead park positions: 'Kalibracja pozycji parkowania głowic'
   Calibrating {} axis...: Kalibracja osi {}...
@@ -1496,6 +1498,7 @@ translations:
   Print hours between nozzle changes. Off hides this meter.: Godziny druku między wymianami dyszy. Wył. ukrywa ten wskaźnik.
   Print hours between rail cleaning and lubrication. Off hides this meter.: Godziny druku między czyszczeniem i smarowaniem prowadnic. Wył. ukrywa ten wskaźnik.
   Print hours this week and lifetime totals: Godziny druku w tym tygodniu i łącznie
+  Setup continues once the tool offsets are known.: 'Konfiguracja będzie kontynuowana, gdy offsety narzędzi będą znane.'
   Setup, navigation and gestures: Konfiguracja, nawigacja i gesty
   Tap a slot to load or unload it, pick a spool, or edit its details. Your edits stay in step with the printer and Spoolman.: Dotknij slotu, aby go załadować lub rozładować, wybrać szpulę albo edytować dane. Zmiany są zsynchronizowane z drukarką i Spoolman.
   Unload stopped: Rozładowanie zatrzymane
@@ -3506,6 +3509,7 @@ translations:
   Measure: Mierz
   Measure (~{} min): Mierz (~{} min)
   Measure again: 'Zmierz ponownie'
+  Measure each tool's nozzle position so all tools print in the same place: 'Zmierz pozycję dyszy każdego narzędzia, aby wszystkie drukowały w tym samym miejscu'
   Measure each toolhead's X, Y and Z offset (about 20 minutes): Zmierz offset X, Y i Z każdej głowicy (ok. 20 minut)
   Measure every tool's XYZ offset automatically: Automatycznie zmierz offset XYZ każdego narzędzia
   Measure from that point to the mark: 'Zmierz od tego punktu do znaku'
@@ -4470,6 +4474,7 @@ translations:
   'Printer Setup: Language': 'Konfiguracja drukarki: język'
   'Printer Setup: Network': 'Konfiguracja drukarki: sieć'
   'Printer Setup: Review': 'Konfiguracja drukarki: podsumowanie'
+  'Printer Setup: Tool Offsets': 'Konfiguracja drukarki: Offsety narzędzi'
   'Printer Setup: Touch Calibration': 'Konfiguracja drukarki: kalibracja dotyku'
   Printer Shutdown: Wyłączenie drukarki
   Printer State: 'Stan drukarki'
@@ -4773,6 +4778,7 @@ translations:
   Remove the PEI Sheet: Zdejmij płytę PEI
   'Remove the PEI sheet from the bed, then start again: probing through the sheet gives wrong results': 'Zdejmij płytę PEI ze stołu, potem zacznij ponownie: pomiar przez płytę daje błędne wyniki'
   Remove the build plate: Zdejmij płytę roboczą
+  Remove the build plate before starting. The printer will pick up each tool and measure its nozzle position.: 'Przed rozpoczęciem zdejmij płytę roboczą. Drukarka pobierze kolejno każde narzędzie i zmierzy pozycję jego dyszy.'
   Remove the bypass spool from the toolhead first: Najpierw wyjmij szpulę obejściową z głowicy
   Remove the debris from the bed, then resume.: Usuń zanieczyszczenia ze stołu, potem wznów.
   Remove the filter cover.: Zdejmij osłonę filtra.
@@ -6109,6 +6115,7 @@ translations:
   'The nozzle temperature reading is out of range: its sensor is loose or damaged.': 'Odczyt temperatury dyszy poza zakresem: czujnik jest luźny lub uszkodzony.'
   The nozzle waited too long; start again.: Dysza czekała za długo; zacznij ponownie.
   The number on each color is its backup on runout.: "Numer na każdym kolorze to jego zapas po końcu filamentu."
+  The offsets are saved when setup finishes. Recalibrate anytime from Calibration > Tool Offsets.: 'Offsety są zapisywane po zakończeniu konfiguracji. Ponowną kalibrację można wykonać w Kalibracja > Offsety narzędzi.'
   The old filament would not purge: Nie udało się wypłukać starego filamentu
   The part on the bed is too tall to clear. Remove it, then tap Cleared.: Część na stole jest za wysoka, by ją ominąć. Zdejmij ją, potem dotknij Usunięto.
   The pass stopped: 'Przebieg został zatrzymany'
@@ -6696,6 +6703,7 @@ translations:
   Tool offsets saved: Zapisano offsety narzędzi
   Tool swap: Zamiana narzędzia
   Tool, runout backup: Narzędzie, zapas po końcu filamentu
+  ToolOffset: 'Offset narzędzia'
   Toolchange purge: Płukanie przy zmianie narzędzia
   Toolhead: Głowica
   Toolhead Calibration Running: Trwa kalibracja głowicy

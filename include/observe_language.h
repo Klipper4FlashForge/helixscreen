@@ -69,9 +69,8 @@ ObserverGuard observe_language_change(Panel* panel, OnChange&& on_change) {
     // Held by pointer so the non-mutable handler can update it.
     // A switch is a new menu index or a new code: a language with no menu entry
     // shares English's index and is still a switch.
-    auto shown = std::make_shared<Shown>(Shown{lv_subject_get_int(language),
-                                               settings.active_language_code(),
-                                               lane_numbering_from_zero()});
+    auto shown = std::make_shared<Shown>(Shown{
+        lv_subject_get_int(language), settings.active_language_code(), lane_numbering_from_zero()});
     return observe<int>(
         language, panel,
         [shown, on_change = std::forward<OnChange>(on_change)](Panel* p, int index) {

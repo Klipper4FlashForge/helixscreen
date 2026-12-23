@@ -32,18 +32,18 @@ extern helix::Subject connection_test_passed;
 
 // Welcome text in each supported language (cycles during animation)
 static const char* kWelcomeTranslations[] = {
-    "Welcome!",          // en
-    "Willkommen!",       // de
-    "Bienvenue!",        // fr
-    "¡Bienvenido!",      // es
-    "Bem-vindo!",        // pt
-    "Benvenuto!",        // it
-    "Witamy!",           // pl
-    "Hoş geldiniz!",     // tr
-    "Welkom!",           // nl
-    "欢迎！",            // zh
-    "ようこそ！",        // ja
-    "환영합니다!",       // ko
+    "Welcome!",      // en
+    "Willkommen!",   // de
+    "Bienvenue!",    // fr
+    "¡Bienvenido!",  // es
+    "Bem-vindo!",    // pt
+    "Benvenuto!",    // it
+    "Witamy!",       // pl
+    "Hoş geldiniz!", // tr
+    "Welkom!",       // nl
+    "欢迎！",        // zh
+    "ようこそ！",    // ja
+    "환영합니다!",   // ko
 };
 static constexpr int kWelcomeCount = 12;
 

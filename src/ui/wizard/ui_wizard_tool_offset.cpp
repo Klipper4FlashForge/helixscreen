@@ -8,7 +8,6 @@
 #include "app_globals.h"
 #include "calibration_abort.h"
 #include "core/static_panel_registry.h"
-#include "hv/json.hpp"
 #include "i_moonraker_api.h"
 #include "i_moonraker_client.h"
 #include "lvgl/lvgl.h"
@@ -23,9 +22,11 @@
 
 #include <string>
 
+#include "hv/json.hpp"
+
 // External wizard subjects (defined in ui_wizard.cpp)
-extern lv_subject_t wizard_show_skip;
-extern lv_subject_t connection_test_passed;
+extern helix::Subject wizard_show_skip;
+extern helix::Subject connection_test_passed;
 
 namespace {
 constexpr const char* kConsoleHandler = "WizardToolOffsetStep";

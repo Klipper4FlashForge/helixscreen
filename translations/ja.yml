@@ -4392,6 +4392,7 @@ translations:
   'Printer Setup: Language': 'プリンター設定: 言語'
   'Printer Setup: Network': 'プリンター設定: ネットワーク'
   'Printer Setup: Review': 'プリンター設定: 確認'
+  'Printer Setup: Tool Offsets': 'プリンター設定: ツールオフセット'
   'Printer Setup: Touch Calibration': 'プリンター設定: タッチキャリブレーション'
   Printer Shutdown: プリンターシャットダウン
   Printer State: 'プリンター状態'
