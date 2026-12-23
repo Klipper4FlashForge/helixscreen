@@ -8,6 +8,7 @@
 #include "app_globals.h"
 #include "calibration_abort.h"
 #include "core/static_panel_registry.h"
+#include "hv/json.hpp"
 #include "i_moonraker_api.h"
 #include "i_moonraker_client.h"
 #include "lvgl/lvgl.h"
@@ -153,8 +154,8 @@ void WizardToolOffsetStep::reset_ui_state() {
     lv_subject_set_int(&active_, 0);
     lv_subject_set_int(&complete_, 0);
     log_lines_.clear();
-    lv_subject_copy_string(&log_, "");
-    lv_subject_copy_string(&status_, lv_tr("Ready to calibrate"));
+    lv_subject_set_string(&log_, "");
+    lv_subject_set_string(&status_, lv_tr("Ready to calibrate"));
 }
 
 void WizardToolOffsetStep::cleanup() {
@@ -252,7 +253,7 @@ void WizardToolOffsetStep::start_calibration() {
     calibration_active_ = true;
     calibration_complete_ = false;
     log_lines_.clear();
-    lv_subject_copy_string(&log_, "");
+    lv_subject_set_string(&log_, "");
     lv_subject_set_int(&started_, 1);
     lv_subject_set_int(&active_, 1);
     lv_subject_set_int(&complete_, 0);
@@ -289,7 +290,7 @@ void WizardToolOffsetStep::on_calibration_finished(bool ok, const std::string& e
         spdlog::info("[{}] {} finished", get_name(), running_macro_);
         calibration_complete_ = true;
         lv_subject_set_int(&complete_, 1);
-        lv_subject_copy_string(&status_, lv_tr("Calibration complete!"));
+        lv_subject_set_string(&status_, lv_tr("Calibration complete!"));
         lv_subject_set_int(&wizard_show_skip, 0);
         lv_subject_set_int(&connection_test_passed, 1);
         return;
@@ -297,7 +298,7 @@ void WizardToolOffsetStep::on_calibration_finished(bool ok, const std::string& e
 
     spdlog::error("[{}] {} failed: {}", get_name(), running_macro_, error);
     lv_subject_set_int(&started_, 0);
-    lv_subject_copy_string(&status_, error.empty() ? lv_tr("Calibration failed") : error.c_str());
+    lv_subject_set_string(&status_, error.empty() ? lv_tr("Calibration failed") : error.c_str());
     // Start is visible again for a retry; Next stays locked
     lv_subject_set_int(&wizard_show_skip, 0);
     lv_subject_set_int(&connection_test_passed, 0);
@@ -310,7 +311,7 @@ bool WizardToolOffsetStep::abort_in_progress_calibration() {
     spdlog::info("[{}] Aborting in-progress calibration (M112 + firmware_restart)", get_name());
 
     // E-stop + firmware restart brings klippy back: an expected reconnect.
-    helix::ui::begin_expected_klippy_restart("Firmware restarting...");
+    helix::ui::begin_expected_klippy_restart("Firmware restarting...", get_moonraker_api());
 
     // Drop the in-flight execute_gcode callbacks: they would report the M112
     // shutdown as the run's failure.
@@ -323,7 +324,7 @@ bool WizardToolOffsetStep::abort_in_progress_calibration() {
 
     reset_ui_state();
     if (subjects_initialized_) {
-        lv_subject_copy_string(&status_, lv_tr("Canceled"));
+        lv_subject_set_string(&status_, lv_tr("Canceled"));
     }
     lv_subject_set_int(&wizard_show_skip, 0);
     lv_subject_set_int(&connection_test_passed, 0);
@@ -353,7 +354,7 @@ void WizardToolOffsetStep::append_log_line(const std::string& raw) {
         }
         joined += l;
     }
-    lv_subject_copy_string(&log_, joined.c_str());
+    lv_subject_set_string(&log_, joined.c_str());
 }
 
 void WizardToolOffsetStep::subscribe_console() {
@@ -402,5 +403,5 @@ void WizardToolOffsetStep::refresh_hint() {
     const std::string macro = calibration_macro();
     const std::string desc =
         macro.empty() ? std::string{} : helix::MacroParamCache::instance().get(macro).description;
-    lv_subject_copy_string(&hint_, desc.c_str());
+    lv_subject_set_string(&hint_, desc.c_str());
 }

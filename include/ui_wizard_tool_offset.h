@@ -2,7 +2,8 @@
 
 #pragma once
 
-#include "ui_timer_guard.h"
+#include "core/subject.h"
+#include "core/timer_guard.h"
 
 #include "async_lifetime_guard.h"
 #include "lvgl/lvgl.h"
@@ -142,12 +143,12 @@ class WizardToolOffsetStep : public helix::wizard::Step {
     // Declared ahead of the subjects it owns so it tears down after them.
     SubjectManager subjects_;
 
-    lv_subject_t status_{};
-    lv_subject_t log_{};
-    lv_subject_t hint_{};
-    lv_subject_t started_{};
-    lv_subject_t active_{};
-    lv_subject_t complete_{};
+    helix::Subject status_{};
+    helix::Subject log_{};
+    helix::Subject hint_{};
+    helix::Subject started_{};
+    helix::Subject active_{};
+    helix::Subject complete_{};
 
     bool subjects_initialized_ = false;
     bool calibration_complete_ = false;

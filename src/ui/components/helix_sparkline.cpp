@@ -10,6 +10,7 @@
 #include "helix-xml/src/xml/parsers/lv_xml_obj_parser.h"
 #include "performance_state.h"
 #include "printer_state.h"
+#include "printer_temperature_state.h"
 #include "temperature_history_manager.h"
 
 #include <spdlog/spdlog.h>
