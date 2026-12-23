@@ -98,8 +98,8 @@ TEST_CASE_METHOD(WizardToolOffsetFixture, "WizardToolOffsetStep - registry and g
     auto* s = helix::wizard::step_by_id(StepId::ToolOffset);
     REQUIRE(s != nullptr);
     CHECK(std::string(s->component_name()) == "wizard_tool_offset");
-    // The shaper run needs a mounted tool, and the macro leaves one on the carriage.
-    CHECK(static_cast<int>(StepId::ToolOffset) + 1 == static_cast<int>(StepId::InputShaper));
+    // A hardware page: it follows the filament sensors.
+    CHECK(static_cast<int>(StepId::FilamentSensor) + 1 == static_cast<int>(StepId::ToolOffset));
     CHECK(std::string(helix::wizard::to_string(StepId::ToolOffset)) == "ToolOffset");
 
     WizardToolOffsetStep step;
