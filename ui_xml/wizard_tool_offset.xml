@@ -57,7 +57,7 @@
 
       <!-- Start (hidden once started) -->
       <ui_button name="start_tool_offset_btn"
-                 width="#wizard_button_width" height="#button_height" text="Start Calibration" moves_machine="true">
+                 width="50%" height="#button_height" text="Start Calibration" moves_machine="true">
         <event_cb trigger="clicked" callback="on_start_tool_offset"/>
         <bind_flag_if_eq subject="wizard_tool_offset_started" flag="hidden" ref_value="1"/>
       </ui_button>
@@ -65,7 +65,7 @@
       <!-- Cancel (only while the macro runs): M112 + firmware_restart, the
            macro blocks the gcode queue so nothing softer stops it -->
       <ui_button name="cancel_tool_offset_btn"
-                 width="#wizard_button_width" height="#button_height" text="Stop"
+                 width="50%" height="#button_height" text="Stop"
                  variant="danger">
         <event_cb trigger="clicked" callback="on_cancel_tool_offset"/>
         <bind_flag_if_eq subject="wizard_tool_offset_active" flag="hidden" ref_value="0"/>
