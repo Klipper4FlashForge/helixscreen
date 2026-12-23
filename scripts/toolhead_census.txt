@@ -20,6 +20,8 @@
 1   ui_xml/chamber_dryer_modal.xml
 4   ui_xml/cold_pull_overlay.xml
 1   ui_xml/wizard_calibration.xml
+# Start runs the tool offset macro, which picks up every tool.
+1   ui_xml/wizard_tool_offset.xml
 2   ui_xml/cfs_chute_calibration_overlay.xml
 3   ui_xml/snapmaker_nozzle_offset_overlay.xml
 1   ui_xml/stepper_resonance_cal_modal.xml
