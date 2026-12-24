@@ -6,10 +6,9 @@
 #include "core/subject.h"
 #include "core/subject_name.h"
 
-#include <algorithm>
-#include <map>
+#include <cstdint>
+#include <deque>
 #include <utility>
-#include <vector>
 
 namespace helix::xml {
 
@@ -19,99 +18,83 @@ namespace {
 // cross-thread races if a scoped registration ever escapes the test thread.
 thread_local lv_xml_component_scope_t* g_active_scope = nullptr;
 
+/// One subject's hold on one name in one scope. The holds on a name form a chain, newest
+/// first, whose head index sits on the interned name (SubjectName::owner_head()), so the
+/// near-universal case of one owner costs one record and no lookup structure.
 struct Owner {
-    lv_subject_t* subject;
+    helix::SubjectName name; ///< keeps the interned name, and so the chain head, alive
+    lv_xml_component_scope_t* scope = nullptr;
+    lv_subject_t* subject = nullptr;
     /// subjects_lvgl_generation() at publish: an owner from an earlier LVGL holds a
     /// freed node and is never handed the name back.
-    uint32_t generation;
+    uint32_t generation = 0;
+    uint32_t next = 0; ///< index of the next older hold, or of the next free record
 };
 
-/// The owners of one name in one scope, oldest first. Nearly every name has
-/// exactly one, so the oldest lives inline and only later owners allocate.
-class OwnerList {
-  public:
-    bool empty() const {
-        return first_.subject == nullptr;
-    }
+/// Records by index, counted from 1 so 0 ends a chain. A deque never moves a record and
+/// grows by small blocks; dropped records are reused through the free chain.
+struct Owners {
+    std::deque<Owner> records;
+    uint32_t free_head = 0;
 
-    bool contains(const lv_subject_t* subject) const {
-        return first_.subject == subject ||
-               std::any_of(more_.begin(), more_.end(),
-                           [subject](const Owner& o) { return o.subject == subject; });
+    Owner& at(uint32_t index) {
+        return records[index - 1];
     }
-
-    void push_back(const Owner& owner) {
-        if (empty()) {
-            first_ = owner;
-        } else {
-            more_.push_back(owner);
+    uint32_t take() {
+        if (free_head != 0) {
+            const uint32_t index = free_head;
+            free_head = at(index).next;
+            return index;
         }
+        records.emplace_back();
+        return static_cast<uint32_t>(records.size());
     }
-
-    /// Drops every owner @p pred matches, keeping the rest in order.
-    template <typename Pred> void erase_if(Pred pred) {
-        more_.erase(std::remove_if(more_.begin(), more_.end(), pred), more_.end());
-        if (!empty() && pred(first_)) {
-            if (more_.empty()) {
-                first_ = Owner{};
-            } else {
-                first_ = more_.front();
-                more_.erase(more_.begin());
-            }
-        }
+    void give_back(uint32_t index) {
+        at(index) = Owner{};
+        at(index).next = free_head;
+        free_head = index;
     }
-
-    /// The newest owner @p pred accepts, or nullptr.
-    template <typename Pred> lv_subject_t* newest_where(Pred pred) const {
-        for (auto o = more_.rbegin(); o != more_.rend(); ++o) {
-            if (pred(*o)) {
-                return o->subject;
-            }
-        }
-        return (!empty() && pred(first_)) ? first_.subject : nullptr;
-    }
-
-  private:
-    Owner first_{nullptr, 0};
-    std::vector<Owner> more_;
 };
-
-/// Keyed by the interned name, so the key shares the text every other holder
-/// of the name already keeps.
-using OwnerKey = std::pair<lv_xml_component_scope_t*, helix::SubjectName>;
-using OwnerMap = std::map<OwnerKey, OwnerList>;
 
 /// Never destroyed: SubjectManager::deinit_all() reaches this from the atexit chain.
-OwnerMap& owners() {
-    static auto* map = new OwnerMap();
-    return *map;
+Owners& owners() {
+    static auto* o = new Owners();
+    return *o;
 }
 
 /// Removes `subject` from `name`'s owners; returns the newest live owner left that
 /// belongs to the running LVGL, or nullptr.
 lv_subject_t* drop_owner(const char* name, const lv_subject_t* subject) {
-    auto& map = owners();
+    auto& all = owners();
     // A name no handle holds has no owners: find() never interns.
     const helix::SubjectName key = helix::SubjectName::find(name);
-    if (key == helix::SubjectName()) {
-        return nullptr;
-    }
-    auto it = map.find(OwnerKey{g_active_scope, key});
-    if (it == map.end()) {
-        return nullptr;
-    }
-    auto& list = it->second;
     const uint32_t generation = helix::subjects_lvgl_generation();
-    list.erase_if([subject, generation](const Owner& o) {
-        return o.subject == subject || o.generation != generation;
-    });
-    if (list.empty()) {
-        map.erase(it);
-        return nullptr;
+    lv_subject_t* successor = nullptr;
+    uint32_t newer = 0; // the hold kept just before `index`, 0 at the head
+    for (uint32_t index = key.owner_head(); index != 0;) {
+        Owner& owner = all.at(index);
+        const uint32_t next = owner.next;
+        if (owner.scope == g_active_scope &&
+            (owner.subject == subject || owner.generation != generation)) {
+            if (newer != 0) {
+                all.at(newer).next = next;
+            } else {
+                key.set_owner_head(next);
+            }
+            all.give_back(index);
+        } else {
+            // Every owner left is still registered with a live SubjectManager on this LVGL,
+            // so its node is allocated; one its owner has reset would only refuse the
+            // bindings.
+            if (successor == nullptr && owner.scope == g_active_scope &&
+                helix::subject_is_live(owner.subject)) {
+                successor = owner.subject;
+            }
+            newer = index;
+        }
+        index = next;
     }
-    // Every owner left is still registered with a live SubjectManager on this LVGL, so
-    // its node is allocated; one its owner has reset would only refuse the bindings.
-    return list.newest_where([](const Owner& o) { return helix::subject_is_live(o.subject); });
+    return successor;
 }
 } // namespace
 
@@ -154,10 +137,18 @@ void note_subject_owner(const char* name, lv_subject_t* subject) {
     if (name == nullptr || subject == nullptr) {
         return;
     }
-    auto& list = owners()[OwnerKey{g_active_scope, helix::SubjectName(name)}];
-    if (!list.contains(subject)) {
-        list.push_back(Owner{subject, helix::subjects_lvgl_generation()});
+    auto& all = owners();
+    helix::SubjectName key(name);
+    const uint32_t head = key.owner_head();
+    for (uint32_t index = head; index != 0; index = all.at(index).next) {
+        if (all.at(index).subject == subject && all.at(index).scope == g_active_scope) {
+            return;
+        }
     }
+    const uint32_t index = all.take();
+    key.set_owner_head(index);
+    all.at(index) =
+        Owner{std::move(key), g_active_scope, subject, helix::subjects_lvgl_generation(), head};
 }
 
 void withdraw_owned_subject(const char* name, const lv_subject_t* subject) {
