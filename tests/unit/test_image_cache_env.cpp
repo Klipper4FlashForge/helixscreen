@@ -124,6 +124,24 @@ TEST_CASE_METHOD(LVGLTestFixture,
     CHECK(image.redraw(2) == 1);
 }
 
+TEST_CASE_METHOD(LVGLTestFixture, "Image cache: a screen left alone lets its images go once",
+                 "[image_cache]") {
+    CacheOffAfter off;
+    helix::ImageCacheGovernor cache(helix::image_cache_budget_bytes(std::nullopt, kGoodTier));
+    cache.on_pressure(MemoryPressureLevel::none);
+    DrawnImage image;
+    REQUIRE(image.redraw(1) == 1);
+
+    cache.on_idle(helix::kImageCacheIdleMs - 1);
+    CHECK(image.redraw(1) == 0);
+    cache.on_idle(helix::kImageCacheIdleMs);
+    CHECK(lv_cache_get_size(LV_GLOBAL_DEFAULT()->img_cache, nullptr) == 0u);
+    // Still idle: what the screen redraws stays cached.
+    CHECK(image.redraw(1) == 1);
+    cache.on_idle(helix::kImageCacheIdleMs + 5000);
+    CHECK(image.redraw(1) == 0);
+}
+
 TEST_CASE_METHOD(LVGLTestFixture,
                  "Image cache: a memory warning empties it at once, not at the next poll",
                  "[image_cache]") {

@@ -28,6 +28,10 @@ constexpr long kImageCacheMaxKb = 65536;
 /// file thumbnails.
 constexpr long kImageCacheGoodTierKb = 8192;
 
+/// How long nobody touches the screen before the decoded images are let go: long enough that
+/// someone browsing never waits for a second decode.
+constexpr uint32_t kImageCacheIdleMs = 60000;
+
 /// LVGL image cache size in bytes for HELIX_IMAGE_CACHE_KB=kb: 0 for none, at most
 /// kImageCacheMaxKb. Uncapped, kb * 1024 wraps a uint32_t above 4194303 KB.
 inline uint32_t image_cache_bytes(long kb) {
@@ -71,6 +75,9 @@ inline void drop_decoded_image(std::string lvgl_path) {
 /// insert. Main thread only.
 void apply_image_cache_bytes(uint32_t bytes);
 
+/// Frees every decoded image LVGL's cache holds and keeps the cache its size. Main thread only.
+void drop_cached_images();
+
 /// The size LVGL's decoded-image cache holds right now: 0 while it is off or emptied
 /// under memory pressure.
 inline uint32_t image_cache_max_bytes() {
@@ -78,7 +85,7 @@ inline uint32_t image_cache_max_bytes() {
 }
 
 /// Keeps LVGL's decoded-image cache at its budget, emptied while memory is under
-/// pressure. Main thread only.
+/// pressure and once each time the screen is left alone. Main thread only.
 class ImageCacheGovernor {
   public:
     explicit ImageCacheGovernor(uint32_t budget) : budget_(budget) {}
@@ -128,9 +135,26 @@ class ImageCacheGovernor {
         apply_image_cache_bytes(bytes);
     }
 
+    /// Empties the cache once per stretch without input. What the idle screen still redraws
+    /// comes back with its next draw and stays, so nothing decodes over and over.
+    void on_idle(uint32_t inactive_ms) {
+        if (inactive_ms < kImageCacheIdleMs) {
+            idle_dropped_ = false;
+            return;
+        }
+        if (idle_dropped_) {
+            return;
+        }
+        idle_dropped_ = true;
+        if (applied_.value_or(0) > 0) {
+            drop_cached_images();
+        }
+    }
+
   private:
     uint32_t budget_;
     std::optional<uint32_t> applied_;
+    bool idle_dropped_ = false;
     std::shared_ptr<int> alive_ = std::make_shared<int>(0);
     MemoryMonitor* watched_ = nullptr;
     MemoryMonitor::PressureResponderId responder_ = 0;

@@ -1696,8 +1696,9 @@
  */
 #define LV_LINUX_FBDEV_RENDER_MODE LV_DISPLAY_RENDER_MODE_PARTIAL
 
-/* Double buffering for smooth rendering */
-#define LV_LINUX_FBDEV_BUFFER_COUNT 2
+/* One: flush_cb copies the rows into the framebuffer before it returns, so a second buffer
+ * never fills while the first is sent. */
+#define LV_LINUX_FBDEV_BUFFER_COUNT 1
 
 #if LV_LINUX_FBDEV_BUFFER_COUNT == 0
 /** Custom partial buffer size (rows) */

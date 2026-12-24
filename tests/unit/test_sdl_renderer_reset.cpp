@@ -15,16 +15,18 @@
 
 namespace {
 
-constexpr int kW = 64;
-constexpr int kH = 48;
+// 65 * 49 * 4 bytes is no multiple of LV_DRAW_BUF_ALIGN, so the driver cannot draw into SDL's
+// window surface and keeps the renderer and texture an accelerated window has.
+constexpr int kW = 65;
+constexpr int kH = 49;
 
 /// An SDL window on the software renderer, the one the dummy driver has. The
 /// driver installs SDL's clock as LVGL's, so teardown puts the test clock back.
 class SdlWindow {
   public:
-    SdlWindow() : previous_(lv_display_get_default()) {
+    explicit SdlWindow(int w = kW, int h = kH) : previous_(lv_display_get_default()) {
         SDL_SetHint(SDL_HINT_RENDER_DRIVER, "software");
-        display = lv_sdl_window_create(kW, kH);
+        display = lv_sdl_window_create(w, h);
     }
     ~SdlWindow() {
         if (display != nullptr) {
@@ -113,4 +115,35 @@ TEST_CASE_METHOD(LVGLTestFixture, "SDL window: a renderer that could not be rema
     lv_refr_now(window.display);
     REQUIRE(window.renderer() != nullptr);
     CHECK(window.pixel() == 0x2040C0);
+}
+
+// SDL replaces the window surface when the window changes size, so a surface LVGL kept
+// drawing into would be freed memory.
+TEST_CASE_METHOD(LVGLTestFixture, "SDL window: software drawing follows a replaced window surface",
+                 "[display][sdl]") {
+    SdlWindow window(64, 48);
+    REQUIRE(window.display != nullptr);
+    SDL_Window* sdl = lv_sdl_window_get_window(window.display);
+    const auto drawn_in_surface = [&] {
+        return lv_display_get_buf_active(window.display)->data ==
+               static_cast<uint8_t*>(SDL_GetWindowSurface(sdl)->pixels);
+    };
+    lv_obj_t* screen = lv_display_get_screen_active(window.display);
+    lv_obj_set_style_bg_color(screen, lv_color_hex(0xC02040), 0);
+    lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
+    lv_refr_now(window.display);
+    REQUIRE(window.renderer() == nullptr);
+    REQUIRE(drawn_in_surface());
+
+    SDL_SetWindowSize(sdl, 80, 48);
+    SDL_SetWindowSize(sdl, 64, 48);
+    SDL_Event exposed = {};
+    exposed.type = SDL_WINDOWEVENT;
+    exposed.window.event = SDL_WINDOWEVENT_EXPOSED;
+    exposed.window.windowID = SDL_GetWindowID(sdl);
+    REQUIRE(SDL_PushEvent(&exposed) == 1);
+    window.pump();
+    CHECK(drawn_in_surface());
+    const auto* px = static_cast<const uint32_t*>(SDL_GetWindowSurface(sdl)->pixels);
+    CHECK((px[0] & 0xFFFFFFu) == 0xC02040u);
 }

@@ -441,7 +441,7 @@ HELIX_SCREEN_SIZE=medium
 
 ### `HELIX_IMAGE_CACHE_KB`
 
-Size of LVGL's decoded-image cache, overriding the memory tier's default. Without a cache every redraw of a PNG decodes it again, once per draw-buffer band inside a masked or transformed layer. A good-tier board (448 MB or more) gets 8 MB, enough for a printer image, a four-lane unit drawing and a page of thumbnails; smaller boards get none. The K1 platform hook exports `2048`, measured on a K1C. Whatever the size, the cache is emptied and held empty while memory pressure is at `warning` or above.
+Size of LVGL's decoded-image cache, overriding the memory tier's default. Without a cache every redraw of a PNG decodes it again, once per draw-buffer band inside a masked or transformed layer. A good-tier board (448 MB or more) gets 8 MB, enough for a printer image, a four-lane unit drawing and a page of thumbnails; smaller boards get none. The K1 platform hook exports `2048`, measured on a K1C. Whatever the size, the cache is emptied and held empty while memory pressure is at `warning` or above, and emptied once each time the screen has gone a minute without input.
 
 | Property | Value |
 |----------|-------|

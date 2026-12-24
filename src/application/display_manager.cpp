@@ -175,10 +175,14 @@ namespace helix {
 void apply_image_cache_bytes(uint32_t bytes) {
     spdlog::info("[DisplayManager] Image cache: {} KB", bytes / 1024u);
     if (bytes == 0) {
-        crash_handler::breadcrumb::note("lvgl_imgcache", "drop");
-        lv_image_cache_drop(nullptr);
+        drop_cached_images();
     }
     lv_image_cache_resize(bytes, false);
+}
+
+void drop_cached_images() {
+    crash_handler::breadcrumb::note("lvgl_imgcache", "drop");
+    lv_image_cache_drop(nullptr);
 }
 
 } // namespace helix
@@ -225,12 +229,13 @@ bool DisplayManager::init(const Config& config) {
     m_image_cache->on_pressure(helix::MemoryPressureLevel::none);
     m_image_cache->watch(helix::MemoryMonitor::instance());
     // The governor empties the cache from a pressure responder at once; this poll catches
-    // the return to no pressure, which fires no responder. The monitor publishes its level
-    // lock-free, so reading it here stays on the main thread.
+    // the return to no pressure, which fires no responder, and a screen left alone. The
+    // monitor publishes its level lock-free, so reading it here stays on the main thread.
     m_image_cache_pressure_timer.reset(lv_timer_create(
         [](lv_timer_t* t) {
-            static_cast<DisplayManager*>(lv_timer_get_user_data(t))
-                ->on_memory_pressure(helix::MemoryMonitor::instance().pressure_level());
+            auto* self = static_cast<DisplayManager*>(lv_timer_get_user_data(t));
+            self->on_memory_pressure(helix::MemoryMonitor::instance().pressure_level());
+            self->m_image_cache->on_idle(lv_display_get_inactive_time(nullptr));
         },
         5000, this));
 
