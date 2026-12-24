@@ -8,19 +8,21 @@
 #include <cstdint>
 #include <cstring>
 #include <initializer_list>
+#include <memory>
 #include <string_view>
 #include <vector>
 
 namespace helix {
 
 /**
- * @brief FIFO of variable-length text records in one preallocated byte buffer
+ * @brief FIFO of variable-length text records in one fixed byte buffer
  *
  * Bounded twice: at most @p max_records records, and their text together fits
  * in @p capacity_bytes. Appending evicts the oldest records until the new one
- * fits, so memory is exactly the two buffers allocated up front, whatever the
- * records hold, and an append never allocates. A record's text is contiguous,
- * so text() is a plain view.
+ * fits, so memory is at most the two buffers reserved up front, whatever the
+ * records hold, and an append never allocates. The byte buffer is reserved
+ * without being written, so its pages become resident only as records first
+ * reach them. A record's text is contiguous, so text() is a plain view.
  *
  * Each record carries a @p Meta value alongside its text. Not thread-safe; the
  * owner serializes access.
@@ -28,7 +30,8 @@ namespace helix {
 template <typename Meta> class RecordRing {
   public:
     RecordRing(size_t max_records, size_t capacity_bytes)
-        : slots_(std::max<size_t>(max_records, 1)), bytes_(std::max<size_t>(capacity_bytes, 1)) {}
+        : slots_(std::max<size_t>(max_records, 1)),
+          byte_capacity_(std::max<size_t>(capacity_bytes, 1)), bytes_(new char[byte_capacity_]) {}
 
     size_t size() const {
         return count_;
@@ -40,7 +43,7 @@ template <typename Meta> class RecordRing {
         return slots_.size();
     }
     size_t capacity_bytes() const {
-        return bytes_.size();
+        return byte_capacity_;
     }
 
     /// Record @p i, oldest first.
@@ -52,7 +55,7 @@ template <typename Meta> class RecordRing {
     }
     std::string_view text(size_t i) const {
         const Slot& s = slot(i);
-        return {bytes_.data() + s.offset, s.length};
+        return {bytes_.get() + s.offset, s.length};
     }
 
     /**
@@ -66,7 +69,7 @@ template <typename Meta> class RecordRing {
         for (std::string_view p : parts) {
             length += p.size();
         }
-        length = std::min(length, bytes_.size());
+        length = std::min(length, byte_capacity_);
         // Every record reserves at least one byte, so the records inside one
         // segment of the buffer sit at strictly increasing offsets.
         const size_t reserved = std::max<size_t>(length, 1);
@@ -81,7 +84,7 @@ template <typename Meta> class RecordRing {
         for (std::string_view p : parts) {
             const size_t n = std::min(p.size(), left);
             if (n > 0) {
-                std::memcpy(bytes_.data() + at, p.data(), n);
+                std::memcpy(bytes_.get() + at, p.data(), n);
             }
             at += n;
             left -= n;
@@ -113,11 +116,11 @@ template <typename Meta> class RecordRing {
         if (count_ == slots_.size()) {
             pop_front();
         }
-        const size_t reserved = std::min(std::max<size_t>(at_least, 1), bytes_.size());
+        const size_t reserved = std::min(std::max<size_t>(at_least, 1), byte_capacity_);
         const size_t offset = make_room(reserved);
-        const size_t end = count_ > 0 && wrapped_ ? read_ : bytes_.size();
+        const size_t end = count_ > 0 && wrapped_ ? read_ : byte_capacity_;
         pending_offset_ = offset;
-        return {bytes_.data() + offset, end - offset};
+        return {bytes_.get() + offset, end - offset};
     }
 
     /// Commits the record reserve_back() made room for, @p length bytes long.
@@ -186,7 +189,7 @@ template <typename Meta> class RecordRing {
                 return 0;
             }
             if (!wrapped_) {
-                if (reserved <= bytes_.size() - write_) {
+                if (reserved <= byte_capacity_ - write_) {
                     return write_;
                 }
                 if (reserved <= read_) {
@@ -205,7 +208,10 @@ template <typename Meta> class RecordRing {
     }
 
     std::vector<Slot> slots_;
-    std::vector<char> bytes_;
+    size_t byte_capacity_;
+    // new char[], not a vector or make_unique: both zero the buffer, which makes
+    // every page resident at once.
+    std::unique_ptr<char[]> bytes_;
     size_t head_ = 0;
     size_t count_ = 0;
     size_t read_ = 0;

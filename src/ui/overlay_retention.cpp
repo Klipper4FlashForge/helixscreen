@@ -3,6 +3,7 @@
 #include "overlay_retention.h"
 
 #include "ui_nav_backdrop.h"
+#include "ui_nav_manager.h"
 
 #include "core/observer_factory.h"
 #include "core/subject.h"
@@ -156,9 +157,15 @@ void OverlayRetention::disable() {
         MemoryMonitor::instance().remove_pressure_responder(responder_id_);
         responder_id_ = 0;
     }
+    idle_release_timer_.cancel();
     theme_observer_.reset();
     release_all("retention off");
     enabled_ = false;
+}
+
+void OverlayRetention::set_idle_release_ms(uint32_t ms) {
+    idle_release_ms_ = ms;
+    idle_release_timer_ = CoalescedTimer(ms);
 }
 
 void OverlayRetention::set_budget_source(BudgetSource source) {
@@ -200,6 +207,13 @@ bool OverlayRetention::retain_closed(OverlayBase& overlay) {
     spdlog::debug("[OverlayRetention] {} {} ({} objects, ~{} KB); {} kept, ~{} KB",
                   admission.admitted ? "keeps" : "frees", overlay.get_name(), objects, bytes / 1024,
                   lru_.size(), lru_.bytes() / 1024);
+    if (admission.admitted && idle_release_ms_ > 0) {
+        idle_release_timer_.schedule([this]() {
+            if (release_all("idle") > 0) {
+                NavigationManager::instance().request_heap_trim();
+            }
+        });
+    }
     return admission.admitted;
 }
 

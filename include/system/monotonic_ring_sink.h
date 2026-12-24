@@ -47,7 +47,8 @@ namespace logging {
  * the logger name and text, written into an open 16 KB chunk; full chunks are
  * sealed with LZ4 (about 3:1 on device logs) into a pool sized at
  * kPoolBytesPerEntry per entry. Every buffer is allocated up front, so a log
- * call never allocates; sealing a chunk costs one LZ4 compression per ~120
+ * call never allocates, but the pool costs resident memory only as far as the
+ * log has filled it; sealing a chunk costs one LZ4 compression per ~120
  * lines. A dump decompresses the chunks it needs. A line longer than
  * kMaxEntryBytes keeps its head and a truncation marker.
  */

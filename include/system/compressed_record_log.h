@@ -21,7 +21,8 @@ namespace helix {
  * fit, that chunk is sealed: compressed into a pool of compressed chunks, and
  * the oldest sealed chunks are evicted, whole, to make room. Every buffer is
  * allocated up front (the open chunk, the pool and the LZ4 state), so an
- * append never allocates; reading decompresses into memory the reader owns.
+ * append never allocates; the pool's pages become resident only as chunks are
+ * sealed into them. Reading decompresses into memory the reader owns.
  *
  * The log keeps at least @p min_records records while the pool has room for
  * them: a sealed chunk is evicted for the record count only once the records

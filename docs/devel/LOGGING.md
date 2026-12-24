@@ -271,7 +271,8 @@ Capacity (`HELIX_LOG_RING_LINES`, else scaled from total RAM) is resolved in `in
 That is safe this early: `resolve_ring_capacity()` reads only the env var and
 `/proc/meminfo`, neither of which needs Config. The cost is one extra
 `PlatformCapabilities::detect()` at startup, not extra memory - there is still exactly one
-ring.
+ring. The ring reserves its whole capacity here but writes none of it, so its resident memory
+grows with the history it holds, up to that capacity.
 
 ### Console Sink (Stdout) — When It's Attached
 
