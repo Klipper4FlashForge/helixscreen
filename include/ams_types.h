@@ -1369,16 +1369,7 @@ struct SlotInfo {
      *
      * @return Whether any of them changed
      */
-    bool assign_filament_fields(const SlotInfo& other) {
-        auto fields = [](auto& s) {
-            return std::tuple_cat(identity_fields(s),
-                                  std::tie(s.multi_color_hexes, s.color_mode, s.translucent,
-                                           s.nozzle_temp_min, s.nozzle_temp_max, s.bed_temp));
-        };
-        const bool changed = fields(*this) != fields(other);
-        fields(*this) = fields(other);
-        return changed;
-    }
+    bool assign_filament_fields(const SlotInfo& other);
 
     /**
      * @brief Unlink this slot: drop every handle of the spool it holds, Spoolman's or the
