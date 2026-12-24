@@ -1418,20 +1418,9 @@ if [[ -n "$CCACHE_BIN" ]]; then
     "$SCRIPT_DIR/ccache-shared-config.sh" apply "$SHARED_PREFIX" 25G \
         || echo -e "  ${YELLOW}could not apply the shared ccache settings${RESET}"
 
-    # WITHOUT THIS, ccache CACHES NOTHING. Every native build compiles with
-    # -include include/lvgl_pch.h, and ccache refuses to cache any compilation using a
-    # precompiled header unless sloppiness allows it. Measured before/after on
-    # a single -include compile: "Uncacheable calls: 1/1 (100%)" -> "Cacheable
-    # calls: 1/1 (100%)", with the repeat compile hitting. base_dir and hash_dir
-    # were set here for a long time while the cache stayed empty for this reason.
-    #
-    # BOTH flags are required — pch_defines alone still measured 0% cacheable.
-    #
-    # The cost of time_macros is that ccache stops hashing __DATE__/__TIME__.
-    # Exactly one site uses them: ui_settings_about.cpp reads __DATE__ + 7 for
-    # the About screen's copyright year, so across a New Year that screen can
-    # show the previous year until the file is next recompiled. Cosmetic, and
-    # the only such site in src/, include/, lib/helix-xml/ or the build flags.
+    # ccache refuses to cache a compile that loads a precompiled header (mk/pch.mk)
+    # unless sloppiness holds BOTH of these. make passes them itself
+    # (mk/ccache.mk); set here, they also cover a compile run outside make.
     CUR_SLOPPY="$(ccache --get-config sloppiness 2>/dev/null || true)"
     if [[ "$CUR_SLOPPY" != *pch_defines* || "$CUR_SLOPPY" != *time_macros* ]]; then
         ccache --set-config sloppiness=pch_defines,time_macros 2>/dev/null \

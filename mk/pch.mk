@@ -23,7 +23,7 @@ PCH ?= 1
 
 PCH_ENABLED :=
 ifeq ($(PCH)-$(PLATFORM_TARGET)-$(CROSS_COMPILE),1-native-)
-    PCH_ENABLED := $(shell $(CXX) -fpch-instantiate-templates -x c++ -fsyntax-only /dev/null 2>/dev/null && echo yes)
+    PCH_ENABLED := $(shell $(cxx_bare) -fpch-instantiate-templates -x c++ -fsyntax-only /dev/null 2>/dev/null && echo yes)
 endif
 
 ifeq ($(PCH_ENABLED),yes)
@@ -84,7 +84,9 @@ $(TEST_PCH_OBJS): private PCH_USE = $(if $(test_pch_fits),-include-pch $(TEST_PC
 # clang writes the headers an object took from the PCH into its .d by absolute
 # path. Cut back to this tree, they read the same as without a PCH, and objects
 # cloned into a worktree depend on that worktree's headers.
-pch-fix-depfile = $(if $(PCH_USE),sed 's|$(CURDIR)/||g' $(@:.o=.d) > $(@:.o=.d).tmp && mv -f $(@:.o=.d).tmp $(@:.o=.d),:)
+# Shell builtins only: it runs once per object, and a process or two here costs
+# about as much as a ccache hit. (read fails at the end of the file, having read it.)
+pch-fix-depfile = $(if $(PCH_USE),{ IFS= read -r -d '' DEPS < $(@:.o=.d) || [ -n "$$DEPS" ]; } && printf '%s' "$${DEPS//'$(CURDIR)/'/}" > $(@:.o=.d),:)
 
 # $(call build-pch,<compile command>): build $@ from $<.
 #

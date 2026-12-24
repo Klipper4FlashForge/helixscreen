@@ -679,20 +679,10 @@ is every build that genuinely has to recompile — after touching `lv_conf.h`, o
 rebuilds libhv and re-invalidates every object (see the box above). That is the difference
 between ~400s and a few tens of seconds.
 
-> **`sloppiness` is not optional — without it ccache caches nothing here.** Every native build
-> compiles with `-include include/lvgl_pch.h`, and ccache refuses to cache *any* such
-> compilation unless `sloppiness` permits it. Measured on a single `-include` compile:
-> `Uncacheable calls: 1/1 (100%)` before, `Cacheable calls: 1/1 (100%)` after, with the repeat
-> compile hitting. This was silently true for a long time — `base_dir` and `hash_dir` were being
-> set while the cache stayed empty, which is why this doc used to credit ccache for a speedup it
-> was never delivering. **Both** flags are required; `pch_defines` alone still measures 0%
-> cacheable. If ccache has been installed on a machine for a while, check `ccache --get-config
-> sloppiness` before assuming it has been doing anything.
->
-> The cost of `time_macros` is that ccache stops hashing `__DATE__`/`__TIME__`. Exactly one site
-> uses them — `ui_settings_about.cpp` reads `__DATE__ + 7` for the About screen's copyright year —
-> so across a New Year that screen can show the previous year until the file is next recompiled.
-> Cosmetic, and the only such site in `src/`, `include/`, `lib/helix-xml/`, or the build flags.
+> **`sloppiness` is not optional.** A native clang build loads a precompiled header into its C++
+> compiles, and ccache refuses to cache any of them unless `sloppiness` holds **both**
+> `pch_defines` and `time_macros`. `make` adds the two itself (below), so this only bites a compile
+> run outside `make`.
 
 But it only helps across worktrees if it is configured for it. The native build compiles with `-g` (debug info), and ccache's default `hash_dir=true` folds the absolute working directory into the cache key — so an object cached while building in the main tree never matches the same source compiled under `.worktrees/<name>/`. Every worktree would start stone cold.
 
@@ -702,12 +692,12 @@ But it only helps across worktrees if it is configured for it. The native build 
 |----------------|--------|-----|
 | `base_dir` | `$HOME` | Rewrites absolute paths under `$HOME` to relative before hashing, so main-tree and worktree paths collapse to the same key |
 | `hash_dir` | `false` | Stops folding the cwd (the `-g` debug-path component) into the key |
-| `sloppiness` | `pch_defines,time_macros` | Without it ccache refuses to cache any `-include include/lvgl_pch.h` compile — i.e. all of them. See the box above for the `__DATE__` tradeoff |
+| `sloppiness` | `pch_defines,time_macros` | Without it ccache refuses to cache any compile that loads a precompiled header. See the box above |
 | `max_size` | `25G` (raised, never lowered) | The default 5 GiB thrashes once several worktrees + cross-compile caches share it, re-causing cold misses |
 
 For the initial build `--build` runs, it also exports `CCACHE_BASEDIR` (the longest common ancestor of the main tree and the worktree, so it works even for out-of-tree paths like `/tmp/foo`), `CCACHE_NOHASHDIR=1`, and `CCACHE_SLOPPINESS`.
 
-These are global ccache settings, so they apply to normal main-tree builds too, not just worktrees — running `setup-worktree.sh` once is enough to fix a whole machine. Worth doing on every machine you build on, including remote build hosts: an existing ccache install with `base_dir`/`hash_dir` already set can still be caching nothing if `sloppiness` was never configured.
+These are global ccache settings, so they apply to normal main-tree builds too, not just worktrees — running `setup-worktree.sh` once is enough to fix a whole machine. Worth doing on every machine you build on, including remote build hosts for the larger `max_size`, which `make` does not set.
 
 > **Caveat:** `hash_dir=false` is global, so cached objects carry whichever `DW_AT_comp_dir` (debug source path) compiled them first. For throwaway dev worktrees this is cosmetic, but gdb inside a worktree may point at the main-tree paths. If you do serious in-worktree debugging, build that target with `CCACHE_DISABLE=1`.
 
@@ -717,6 +707,49 @@ Verify the cache is actually being shared after a build:
 ccache -s        # "Hits" should climb sharply on the 2nd+ worktree build
 ccache -p | grep -E 'base_dir|hash_dir|max_size'
 ```
+
+### The ccache settings
+
+A fresh clone needs no ccache setup. `mk/ccache.mk` reads the effective settings with one
+`ccache -p` and exports only what they leave open, because ccache's environment beats its config
+file:
+
+| Setting | What `make` does | Applies to |
+|---------|------------------|------------|
+| `sloppiness` | Adds `pch_defines`, `time_macros` and `locale` to whatever is configured | Every target |
+| `base_dir` | The tree, only when nothing sets it | Native |
+| `hash_dir` | Off, only when nothing sets it | Native |
+
+- **`locale`**: `LANG` and `LC_*` are otherwise in the key, so a build started from a script or an
+  editor misses what a shell compiled. They change the language of a warning, never the object.
+- **`time_macros`** stops ccache looking for `__DATE__`, which the About screen's copyright year
+  comes from. `mk/rules.mk` puts the year in that one object's `CCACHE_NAMESPACE`, so an entry
+  from another year is never served. A new use of `__DATE__` or `__TIME__` needs the same.
+- **`depend_mode` stays off.** It takes the header list from `-MMD`, which omits every `-isystem`
+  header, so an edited LVGL or spdlog header, or an upgraded libstdc++, still hits the old object.
+  The Build and Nightly workflows turn it on for their own runs, and `make` leaves that alone.
+- **`hard_link` stays off.** The object would share its inode with the cache entry, so anything
+  writing it in place corrupts the entry, and its mtime moves in every tree at once. `file_clone`
+  is safe but needs a filesystem with reflinks (btrfs, XFS); set it yourself there.
+- **Shared objects name one tree.** With `hash_dir` off, `DW_AT_comp_dir` is the tree that compiled
+  the object first. Build with `CCACHE_DISABLE=1` when gdb must find the sources here.
+
+libhv compiles through ccache too: `mk/deps.mk` puts it in front of `$CC`/`$CXX`, or `cc`/`c++`.
+The PCHs do not (see "Precompiled headers (native clang)"), so an empty object directory always
+pays for those.
+
+### What a no-op `make` does
+
+`make` parses the makefiles twice: phase 1 settles `-j` and the build lock, phase 2 builds. Keep
+both cheap:
+
+- **No built-in rules.** The Makefile cancels them, or make would try each one on every header in
+  the `.d` files. A new kind of source needs its own rule. Sub-makes keep theirs.
+- **Phase 1 reads no `.d` files** (`PHASE1_GOALS` in the Makefile).
+- **A `$(shell)` at parse time costs every make**, twice. Ask the compiler through `$(cxx_bare)`,
+  which leaves ccache out, and give a variable only a release uses `=`, not `:=`.
+- **An object recipe uses shell builtins** where it can (`ensure-dir`, `emit-compile-command`,
+  `pch-fix-depfile`): on a warm cache one extra process per object is a visible share of the build.
 
 ### The third-party header ABI stamp
 
@@ -824,6 +857,7 @@ The build system is organized into focused modules:
 | File | Lines | Purpose |
 |------|-------|---------|
 | `Makefile` | ~1095 | Configuration, variables, platform detection, module includes |
+| `mk/ccache.mk` | ~60 | ccache settings passed to every compile |
 | `mk/cross.mk` | ~2990 | Cross-compilation, toolchain setup, display backends |
 | `mk/tests.mk` | ~924 | All test targets (unit, integration, by-feature) |
 | `mk/deps.mk` | ~672 | Dependency checking, installation, libhv/wpa_supplicant |
@@ -2389,13 +2423,13 @@ A native clang build precompiles two headers and loads them into every app and t
 - **A compile loads the PCH only when its flags are the PCH's flags.** clang accepts a `-D` the PCH was built without and keeps the old value inside it, so an object with its own `CXXFLAGS` (the `-D_FILE_OFFSET_BITS=64` ones) compiles without. The Bluetooth plugin, splash, watchdog and tools have their own rules and use none.
 - **Rebuilds**: an object's `.d` lists the project headers it took from the PCH, so editing one rebuilds it; editing `native_pch.h` rebuilds everything. The PCH itself also tracks system headers, so a spdlog or libstdc++ upgrade rebuilds it. Keep project headers out of both files.
 - **`.ccj` fragments and `print-compile-command` leave the PCH out**, so clangd and the scripts replay a command that needs no PCH on disk.
-- **ccache** needs `sloppiness = pch_defines,time_macros` (below). The PCH is built outside ccache, because it holds absolute paths. Beside it, a `.pch.sum` hashes its preprocessed text, and `mk/pch.mk` exports `CCACHE_PCH_EXTSUM=true` so that ccache hashes that file instead, which lets worktrees share objects.
+- **ccache** needs `sloppiness = pch_defines,time_macros`, which `make` passes ([The ccache settings](#the-ccache-settings)). The PCH is built outside ccache, because it holds absolute paths. Beside it, a `.pch.sum` hashes its preprocessed text, and `mk/pch.mk` exports `CCACHE_PCH_EXTSUM=true` so that ccache hashes that file instead, which lets worktrees share objects.
 
 #### ccache across worktrees and Docker cross-builds
 
 ccache (`~/.ccache`) is shared per-user, but two things stop it from being reused as widely as you'd expect:
 
-**1. Worktree path mismatch (native builds).** Because the native build compiles with `-g` and ccache defaults to `hash_dir=true`, the absolute working directory is part of the cache key — so the same source in `.worktrees/foo/` misses everything the main tree cached. `setup-worktree.sh` configures ccache (`base_dir=$HOME`, `hash_dir=false`, `max_size=25G`) so worktree builds reuse the main tree's objects. See **[Git Worktrees → Why worktree builds are fast](#why-worktree-builds-are-fast-and-the-ccache-config-the-script-sets)** for the full rationale and caveats. If you build outside `$HOME` (e.g. `/tmp`), set `CCACHE_BASEDIR` to a common ancestor yourself.
+**1. Worktree path mismatch (native builds).** Because the native build compiles with `-g` and ccache defaults to `hash_dir=true`, the absolute working directory is part of the cache key — so the same source in `.worktrees/foo/` misses everything the main tree cached. `make` turns that off (see [The ccache settings](#the-ccache-settings)), and `setup-worktree.sh` configures it machine-wide (`base_dir=$HOME`, `hash_dir=false`, `max_size=25G`), so worktree builds reuse the main tree's objects. See **[Git Worktrees → Why worktree builds are fast](#why-worktree-builds-are-fast-and-the-ccache-config-the-script-sets)** for the full rationale and caveats. If a configured `base_dir` does not cover the tree (e.g. `$HOME` and a tree in `/tmp`), set `CCACHE_BASEDIR` yourself.
 
 **2. Docker cross-builds use a separate, per-target cache.** Containers can't see `~/.ccache`, so each `*-docker` target bind-mounts its own persistent cache directory (`mk/cross.mk`):
 
