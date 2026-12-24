@@ -30,6 +30,7 @@
 #include "application.h"
 #include "audio_settings_manager.h"
 #include "cjk_filename_glyphs.h"
+#include "cold_code_releaser.h"
 #include "config.h"
 #include "core/data_root_resolver.h"
 #include "core/error_reporting.h"
@@ -712,6 +713,9 @@ void Application::init_monitoring_services() {
                 });
             });
     }
+
+    // Startup maps nearly all of the binary; idle needs a few MB of it.
+    helix::ColdCodeReleaser::instance().start();
 }
 
 void Application::check_wifi_availability() {

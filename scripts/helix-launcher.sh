@@ -288,8 +288,8 @@ EOF
 # write or query, the glibc knobs the heap-diagnostic and arena blocks
 # document as overrides, and the launcher and app knobs docs/devel tells
 # users to set here (HELIX_OOM_SCORE_ADJ, HELIX_BOOT_RESPAWN_*,
-# HELIX_LOG_RING_LINES, HELIX_TOUCH_CAL_DEBOUNCE), and the display, screensaver
-# and sound tunables docs/devel/ENVIRONMENT_VARIABLES.md documents for a device
+# HELIX_LOG_RING_LINES, HELIX_COLD_CODE_RELEASE, HELIX_TOUCH_CAL_DEBOUNCE),
+# and the display, screensaver and sound tunables docs/devel/ENVIRONMENT_VARIABLES.md documents for a device
 # (each a number or a word the app range-checks itself). A positive list on purpose: directory keys such as
 # HELIX_DATA_DIR (the app chdirs there and dlopens plugins from it) and
 # HELIX_CONFIG_DIR stay off it, as does every other name (LD_*, PATH, IFS,
@@ -299,7 +299,7 @@ helix_env_key_allowed() {
         HELIX_ALSA_DEVICE | HELIX_ALSA_KEEPALIVE | HELIX_AUTO_QUIT_MS | HELIX_AUTO_SCREENSHOT | \
             HELIX_BACKLIGHT_DEVICE | HELIX_BED_MESH_2D | HELIX_BOOT_RESPAWN_DELAY | \
             HELIX_BOOT_RESPAWN_MAX | HELIX_BOOT_RESPAWN_WINDOW | \
-            HELIX_COLOR_SWAP_RB | HELIX_DEBUG | \
+            HELIX_COLD_CODE_RELEASE | HELIX_COLOR_SWAP_RB | HELIX_DEBUG | \
             HELIX_DEBUG_TOUCH | HELIX_DEBUG_TOUCHES | HELIX_DIAGNOSTIC_UPLOADS | \
             HELIX_DISABLE_AUTO_UPDATES | HELIX_DISPLAY_BACKEND | \
             HELIX_DISPLAY_ROTATION | HELIX_DPI | HELIX_DRM_DEVICE | \

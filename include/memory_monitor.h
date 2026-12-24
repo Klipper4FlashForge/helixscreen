@@ -81,12 +81,13 @@ struct MemoryReportState {
  * @brief Memory usage snapshot
  */
 struct MemoryStats {
-    size_t vm_size_kb = 0; ///< Virtual memory size (total mapped)
-    size_t vm_rss_kb = 0;  ///< Resident set size (actual RAM)
-    size_t vm_data_kb = 0; ///< Data + stack
-    size_t vm_swap_kb = 0; ///< Swapped out memory
-    size_t vm_peak_kb = 0; ///< Peak virtual memory
-    size_t vm_hwm_kb = 0;  ///< Peak RSS (high water mark)
+    size_t vm_size_kb = 0;  ///< Virtual memory size (total mapped)
+    size_t vm_rss_kb = 0;   ///< Resident set size (actual RAM)
+    size_t rss_file_kb = 0; ///< File-backed part of the RSS: code, constants, libraries
+    size_t vm_data_kb = 0;  ///< Data + stack
+    size_t vm_swap_kb = 0;  ///< Swapped out memory
+    size_t vm_peak_kb = 0;  ///< Peak virtual memory
+    size_t vm_hwm_kb = 0;   ///< Peak RSS (high water mark)
 };
 
 /**

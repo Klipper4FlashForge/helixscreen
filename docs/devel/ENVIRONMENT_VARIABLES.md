@@ -2202,6 +2202,23 @@ HELIX_HANG_THRESHOLD_SEC=0 ./build/bin/helix-screen
 
 The threshold has to clear the longest *legitimate* main-thread block, and those are real: the startup XML parse alone runs about 8s on an AD5M. Detection is only armed after the loop has completed its first iteration, so a slow startup can never register as a stall.
 
+### `HELIX_COLD_CODE_RELEASE`
+
+Kill switch for dropping program code nobody is using from memory. Startup maps nearly all of the binary and idle needs a few MB of it. After startup, and again once the resident code has regrown by 4 MB, a worker thread runs `madvise(MADV_PAGEOUT)` over the read-only segments of the executable and its shared libraries. The kernel reads back what is used next, one page at a time (`MADV_RANDOM`).
+
+It runs only when the printer is connected with Klipper ready, no job is preparing, printing or paused, and Klipper is running no G-code, on two samples 30 s apart. The screen must be untouched for 60 s the first time and 5 minutes after that, with at least 30 minutes between runs. The first use of a screen afterwards reads its code from flash. Measurements: [PERFORMANCE.md](PERFORMANCE.md) § "Dropping unused code while idle".
+
+| Property | Value |
+|----------|-------|
+| **Values** | `0` (or any value that is not on) turns it off; `1`, `true`, `yes`, `on` leave it on |
+| **Default** | On, with Linux 5.4 or later. Older kernels (the K1 family's 4.4) lack the call: one debug line, then nothing. Not built on Android |
+| **File** | `src/application/cold_code_releaser.cpp` (conditions, worker), `src/diagnostics/cold_code.cpp` (decision, `madvise`) |
+
+```bash
+# In helixscreen.env: keep all code resident once it has been used
+HELIX_COLD_CODE_RELEASE=0
+```
+
 ### `HELIX_LOG_RING_LINES`
 
 Size the in-memory log ring, in messages. The ring sink is what a debug bundle harvests — it holds recent lines that the WARN-level file/syslog sinks never persisted, which is the whole point of attaching a bundle to a bug report. Shrink it on a device where even a few hundred KB matters.
