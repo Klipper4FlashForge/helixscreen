@@ -2599,9 +2599,10 @@ RELEASE_VERSION := v$(VERSION)
 #
 # Adding a new assets/<foo>/ directory to the source tree will now ship it
 # automatically. To explicitly exclude something, add it to RELEASE_ASSETS_EXCLUDE.
-RELEASE_ASSETS_ALL := $(shell scripts/gen-packaging-manifest.sh 2>/dev/null | grep -E '^assets/[^/]+$$')
+# Read only when a release recipe asks: every make parses this file.
+RELEASE_ASSETS_ALL = $(shell scripts/gen-packaging-manifest.sh 2>/dev/null | grep -E '^assets/[^/]+$$')
 RELEASE_ASSETS_EXCLUDE := assets/test_gcodes assets/test_timelapse
-RELEASE_ASSETS := $(filter-out $(RELEASE_ASSETS_EXCLUDE),$(RELEASE_ASSETS_ALL))
+RELEASE_ASSETS = $(filter-out $(RELEASE_ASSETS_EXCLUDE),$(RELEASE_ASSETS_ALL))
 
 # Root-level asset FILES (directly under assets/, not in a subdirectory). The
 # RELEASE_ASSETS dir loop only copies directories, so any loose file must be

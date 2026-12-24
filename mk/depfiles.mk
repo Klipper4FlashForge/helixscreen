@@ -15,7 +15,8 @@ DEPFLAGS = -MMD -MP
 # land-gate runs them while its other lanes compile in this tree.
 DEPFILE_FREE_GOALS := check-theme-tokens regen-tokens check-xml-schema lint-xml lint-xml-all \
                       check-lvgl-event-codes test-python
-READ_DEPFILES := $(filter-out $(DEPFILE_FREE_GOALS),$(or $(MAKECMDGOALS),all))
+# $(PHASE1_GOALS), from the Makefile: goals this make only hands to another one.
+READ_DEPFILES := $(filter-out $(DEPFILE_FREE_GOALS) $(PHASE1_GOALS),$(or $(MAKECMDGOALS),all))
 
 # -MP makes every header a phony target but never the main source, so a .d
 # whose source has since moved or been deleted names a prerequisite nothing can

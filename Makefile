@@ -42,6 +42,18 @@ endif
 # half-written target on failure makes the next invocation retry cleanly.
 .DELETE_ON_ERROR:
 
+# No built-in implicit rules. Make tries each of them (the C and Fortran suffix
+# rules, RCS, SCCS) on every file it considers, headers and .d files included,
+# which is most of a no-op make's time here. Cancelled one by one rather than
+# with MAKEFLAGS += -r: that would reach the sub-makes of libhv, libnl and
+# wpa_supplicant, whose own makefiles may lean on them.
+.SUFFIXES:
+%: %,v
+%: RCS/%,v
+%: RCS/%
+%: s.%
+%: SCCS/s.%
+
 # Build verbosity control
 # Use 'make V=1' to see full compiler commands
 V ?= 0
@@ -179,6 +191,15 @@ endif
 
 endif # PLATFORM_TARGET != yocto
 
+# The compiler without its ccache prefix, for questions about the compiler
+# itself: ccache adds a process start, and caches none of the answers.
+cxx_bare = $(if $(filter ccache %/ccache,$(firstword $(CXX))),$(wordlist 2,$(words $(CXX)),$(CXX)),$(CXX))
+
+# `make` and `make t` first run a make that only settles -j and the build lock,
+# then hands the goal to the make that builds (Phase 1 and Phase 2, mk/rules.mk
+# and mk/tests.mk). The first compiles nothing, so it reads no .d files.
+PHASE1_GOALS := $(if $(_PARALLEL_CHECKED),,all) $(if $(_PARALLEL_GUARD),,t test test-build)
+
 # DEPFLAGS and the depfiles helper every .d include goes through
 include mk/depfiles.mk
 
@@ -216,9 +237,11 @@ endif
 # clang only warns, so clang refuses them too and a native build catches what
 # every cross build would. What GCC takes stays a warning: designated initializers,
 # and (clang 21 and later) a variadic macro called with no variadic argument.
-ifneq ($(findstring clang,$(shell $(CXX) --version 2>/dev/null | head -n 1)),)
+CXX_BANNER_OF := $(CXX)
+CXX_BANNER := $(shell $(cxx_bare) --version 2>/dev/null | head -n 1)
+ifneq ($(findstring clang,$(CXX_BANNER)),)
     CXXFLAGS += -Werror=c++20-extensions -Wno-error=c++20-designator
-    ifneq ($(shell $(CXX) -Werror=unknown-warning-option -Wno-error=variadic-macro-arguments-omitted -x c++ -fsyntax-only /dev/null 2>/dev/null && echo yes),)
+    ifneq ($(shell $(cxx_bare) -Werror=unknown-warning-option -Wno-error=variadic-macro-arguments-omitted -x c++ -fsyntax-only /dev/null 2>/dev/null && echo yes),)
         CXXFLAGS += -Wno-error=variadic-macro-arguments-omitted
     endif
 endif
@@ -322,6 +345,10 @@ UNAME_S := $(shell uname -s)
 # Cross-compilation support (must come early to override CC/CXX)
 # Use TARGET=pi or TARGET=ad5m for cross-compilation
 include mk/cross.mk
+
+# ccache settings for this build's compiles (after cross.mk, which sets
+# PLATFORM_TARGET)
+include mk/ccache.mk
 
 # Font tier lists (must come after cross.mk sets FONT_TIERS, before FONT_SRCS)
 include mk/fonts.mk
@@ -1189,7 +1216,7 @@ ifneq ($(UNAME_S),Darwin)
     # written out twice is a rule that drifts. It prints the name for -fuse-ld=
     # and explains an unusable linker on stderr. Empty means GNU ld, which is
     # correct everywhere and only slower.
-    HOST_FAST_LD := $(strip $(shell $(CURDIR)/scripts/pick-fast-linker.sh '$(CXX)'))
+    HOST_FAST_LD := $(strip $(shell $(CURDIR)/scripts/pick-fast-linker.sh '$(cxx_bare)'))
     ifneq ($(HOST_FAST_LD),)
         LDFLAGS += -fuse-ld=$(HOST_FAST_LD)
     endif
@@ -1533,8 +1560,16 @@ $(OBJ_DIR)/core/helix_version.o: $(GIT_HASH_H)
 # telemetry accepts as control names. Rewritten only when the list changes.
 XML_NAMES_INC := $(BUILD_DIR)/generated/xml_static_names.inc
 
-$(XML_NAMES_INC): $(shell find ui_xml -name '*.xml' 2>/dev/null) scripts/gen-xml-names.sh
-	$(Q)BUILD_DIR=$(BUILD_DIR) ./scripts/gen-xml-names.sh
+# The list keeps its mtime when it does not change, so it stays older than an XML
+# edited since. The stamp records the scan instead, or every later make would
+# scan ui_xml again.
+XML_NAMES_STAMP := $(XML_NAMES_INC).stamp
+
+$(XML_NAMES_STAMP): $(shell find ui_xml -name '*.xml' 2>/dev/null) scripts/gen-xml-names.sh
+	$(Q)BUILD_DIR=$(BUILD_DIR) ./scripts/gen-xml-names.sh && touch $@
+
+$(XML_NAMES_INC): $(XML_NAMES_STAMP)
+	$(Q)[ -f $@ ] || BUILD_DIR=$(BUILD_DIR) ./scripts/gen-xml-names.sh
 
 $(OBJ_DIR)/ui/ui_tap_audit.o: $(XML_NAMES_INC)
 

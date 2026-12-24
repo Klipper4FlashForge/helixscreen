@@ -31,7 +31,12 @@ _RAW_TARGET := $(if $(PLATFORM_TARGET),$(PLATFORM_TARGET),native)
 CURRENT_TARGET := $(subst pi32-both,pi32,$(subst pi-both,pi,$(_RAW_TARGET)))
 # Whatever the compiler prints for itself. This covers a gcc/clang swap and a
 # version bump alike, and is stable across ccache being installed or not.
+# The Makefile already asked, unless mk/cross.mk has switched compilers since.
+ifeq ($(CXX),$(CXX_BANNER_OF))
+CXX_IDENTITY := $(CXX_BANNER)
+else
 CXX_IDENTITY := $(shell $(CXX) --version 2>/dev/null | head -1)
+endif
 CURRENT_TOOLCHAIN := $(CURRENT_TARGET) | $(CXX_IDENTITY)
 
 # Run this from a dependency-free phase-1 recipe only: once an object has
@@ -191,6 +196,12 @@ $(TARGET): $(SDL2_LIB) $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(CONTRIBUTORS_H) $(APP
 # These are generated during compilation with -MMD -MP flags
 DEPFILES := $(wildcard $(OBJ_DIR)/*.d $(OBJ_DIR)/**/*.d)
 
+# $(call ensure-dir,<directory>): the mkdir of an object rule, as a recipe line.
+# Run at most once per directory in one make, by make itself: the object that
+# asks first gets the directory before its recipe starts, and every later object
+# there starts no process for it. A dry run prints the mkdir and creates nothing.
+ensure-dir = $(if $(build_lock_dry),mkdir -p $(1),$(if $(ensured_dir_$(1)),,$(shell mkdir -p $(1))$(eval ensured_dir_$(1) := 1)))
+
 # COMPILE COMMANDS FRAGMENT GENERATION
 # Each compilation emits a .ccj (compile command JSON) fragment alongside .o
 # Running 'make compile_commands' merges them instantly (no full rebuild needed)
@@ -210,10 +221,19 @@ DEPFILES := $(wildcard $(OBJ_DIR)/*.d $(OBJ_DIR)/**/*.d)
 # them through; escaping alone would hand the compiler a bare token and the
 # macro would expand to something that does not parse. Then the double quotes
 # are escaped again for JSON.
+#
+# Shell builtins only: this runs once per object, and on a warm ccache a sed
+# pipeline here costs about as much as the compile it describes.
 define emit-compile-command
 	@CMD="$(1) -c $(2) -o $(3)"; \
-	CMD_SH=$$(echo "$$CMD" | sed "s/\(-D[A-Za-z_][A-Za-z0-9_]*=\)\(\"[^\" ]*\"\)/\1'\2'/g"); \
-	CMD_ESC=$$(echo "$$CMD_SH" | sed 's/"/\\"/g'); \
+	DEF='(-D[A-Za-z_][A-Za-z0-9_]*=)("[^" ]*")'; CMD_SH=; \
+	while [[ $$CMD =~ $$DEF ]]; do \
+		HIT=$${BASH_REMATCH[0]}; \
+		CMD_SH+=$${CMD%%"$$HIT"*}$${BASH_REMATCH[1]}\'$${BASH_REMATCH[2]}\'; \
+		CMD=$${CMD#*"$$HIT"}; \
+	done; \
+	CMD_SH+=$$CMD; DQ='"'; BSDQ='\"'; \
+	CMD_ESC=$${CMD_SH//$$DQ/"$$BSDQ"}; \
 	printf '{"directory": "%s", "file": "%s", "command": "%s"}\n' \
 		"$(CURDIR)" \
 		"$(abspath $(2))" \
@@ -247,7 +267,7 @@ FONT_COMPILE = $(CC) $(SUBMODULE_CFLAGS) $(1) $(INCLUDES) $(LV_CONF)
 # so an app object built against a stale lv_conf.h crashes at run time.
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.c lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[CC]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call APP_C_COMPILE,$(DEPFLAGS)) -c $< -o $@"
@@ -268,7 +288,7 @@ $(LIBHV_DIR)/base/dns_resolv.c: $(PATCHES_STAMP)
 # Compile libhv dns_resolv.c for safe_resolve.h (cross-compiled targets only)
 ifneq ($(APP_DNS_RESOLV_OBJ),)
 $(APP_DNS_RESOLV_OBJ): $(LIBHV_DIR)/base/dns_resolv.c $(LIBHV_LIB)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[CC]$(RESET) $<"
 	$(Q)$(CC) $(CFLAGS) -I$(LIBHV_DIR)/base $(LIBHV_INC) -c $< -o $@
 endif
@@ -309,7 +329,7 @@ $(eval $(call write_flags_stamp,$(FLAGS_STAMP),FLAGS_STAMP_TEXT))
 # Uses DEPFLAGS to generate .d files for header dependency tracking
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[CXX]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(DEPFLAGS)) -c $< -o $@"
@@ -351,6 +371,12 @@ ifneq ($(SCREENSAVER_CXXFLAGS),)
 $(SCREENSAVER_OBJS): override CXXFLAGS += $(SCREENSAVER_CXXFLAGS)
 endif
 
+# ccache runs with time_macros sloppiness (mk/ccache.mk), so it does not look for
+# __DATE__, where the About screen takes its copyright year from. The year goes
+# in this one object's cache namespace: an entry from last year is never served.
+CCACHE_NAMESPACE_GIVEN := $(CCACHE_NAMESPACE)
+$(OBJ_DIR)/ui/settings/ui_settings_about.o: export CCACHE_NAMESPACE = $(CCACHE_NAMESPACE_GIVEN)y$(shell date +%Y)
+
 # print-compile-command (Makefile) prints a source's command from outside its
 # object's context, where no target-specific variable reaches, so it adds these
 # and the screensaver pair above from here. tests/shell/test_print_compile_command.bats fails when an object
@@ -362,7 +388,7 @@ LFS_CXXFLAGS := -D_FILE_OFFSET_BITS=64
 # Uses DEPFLAGS to generate .d files for header dependency tracking
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/%.o: $(SRC_DIR)/%.mm lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[OBJCXX]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(DEPFLAGS)) -c $< -o $@"
@@ -386,7 +412,7 @@ endif
 # bounded — only functions with cleanups get extra unwind regions.
 LVGL_C_CFLAGS := $(SUBMODULE_CFLAGS) -fexceptions
 $(OBJ_DIR)/lvgl/%.o: $(LVGL_DIR)/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call LVGL_C_COMPILE) -c $< -o $@"
@@ -404,7 +430,7 @@ endif
 # DEPFLAGS like app sources do - stale objects after a header-only edit here
 # caused a struct-size mismatch/stack-smash that required hand-deleting 168 .o files.
 $(OBJ_DIR)/helix-xml/%.o: $(HELIX_XML_DIR)/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 	$(Q)$(call HELIX_XML_COMPILE,$(DEPFLAGS)) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -419,7 +445,7 @@ $(OBJ_DIR)/helix-xml/%.o: $(HELIX_XML_DIR)/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_
 # lv_conf.h tracked explicitly as it controls LVGL feature flags.
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/lvgl/%.o: $(LVGL_DIR)/%.cpp lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CXX]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call LVGL_CXX_COMPILE) -c $< -o $@"
@@ -432,7 +458,7 @@ endif
 
 # Compile spdlog's own sources (SPDLOG_COMPILED_LIB), once for every binary
 $(OBJ_DIR)/spdlog/%.o: $(SPDLOG_DIR)/src/%.cpp $(ABI_STAMP) $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CXX]$(RESET) $<"
 	$(Q)$(call SPDLOG_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -445,7 +471,7 @@ $(OBJ_DIR)/spdlog/%.o: $(SPDLOG_DIR)/src/%.cpp $(ABI_STAMP) $(FLAGS_STAMP)
 # -fpermissive allows void* implicit conversions from C-style LVGL allocations.
 # Only built when ENABLE_OPENGLES=yes (LVGL_OPENGLES_OBJS is empty otherwise).
 $(LVGL_OPENGLES_OBJS): $(OBJ_DIR)/lvgl/%.o: $(LVGL_DIR)/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CXX/GLES]$(RESET) $<"
 	$(Q)$(call LVGL_GLES_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -456,7 +482,7 @@ $(LVGL_OPENGLES_OBJS): $(OBJ_DIR)/lvgl/%.o: $(LVGL_DIR)/%.c lv_conf.h $(PATCHES_
 # Compile lv_markdown sources (vendored C library - use SUBMODULE_CFLAGS)
 # Includes both src/*.c and deps/md4c/md4c.c
 $(OBJ_DIR)/lv_markdown/%.o: $(LV_MARKDOWN_DIR)/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 ifeq ($(V),1)
 	$(Q)echo "$(YELLOW)Command:$(RESET) $(call LV_MARKDOWN_COMPILE) -c $< -o $@"
@@ -469,7 +495,7 @@ endif
 
 # Compile quirc sources (vendored C library - use SUBMODULE_CFLAGS)
 $(OBJ_DIR)/quirc/%.o: $(QUIRC_DIR)/%.c
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 	$(Q)$(call QUIRC_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -479,7 +505,7 @@ $(OBJ_DIR)/quirc/%.o: $(QUIRC_DIR)/%.c
 
 # Compile Monocypher sources (vendored C library - use SUBMODULE_CFLAGS)
 $(OBJ_DIR)/monocypher/%.o: $(MONOCYPHER_DIR)/%.c $(ABI_STAMP) $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 	$(Q)$(call MONOCYPHER_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -489,7 +515,7 @@ $(OBJ_DIR)/monocypher/%.o: $(MONOCYPHER_DIR)/%.c $(ABI_STAMP) $(FLAGS_STAMP)
 
 # Compile libyuv sources (vendored C++ library; tests only, see Makefile)
 $(OBJ_DIR)/libyuv/%.o: $(LIBYUV_DIR)/%.cc $(ABI_STAMP) $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CXX]$(RESET) $<"
 	$(Q)$(call LIBYUV_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -499,7 +525,7 @@ $(OBJ_DIR)/libyuv/%.o: $(LIBYUV_DIR)/%.cc $(ABI_STAMP) $(FLAGS_STAMP)
 
 # Compile libvterm sources (vendored C library - use SUBMODULE_CFLAGS)
 $(OBJ_DIR)/libvterm/%.o: $(VTERM_DIR)/%.c $(ABI_STAMP) $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 	$(Q)$(call VTERM_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -509,7 +535,7 @@ $(OBJ_DIR)/libvterm/%.o: $(VTERM_DIR)/%.c $(ABI_STAMP) $(FLAGS_STAMP)
 
 # Compile Lua sources (vendored C compiled as C++ so a Lua error unwinds as an exception)
 $(OBJ_DIR)/lua/%.o: $(LUA_DIR)/%.c $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[CC]$(RESET) $<"
 	$(Q)$(call LUA_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
@@ -520,7 +546,7 @@ $(OBJ_DIR)/lua/%.o: $(LUA_DIR)/%.c $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) 
 # Compile font sources (generated by lv_font_conv - use SUBMODULE flags)
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/assets/fonts/%.o: assets/fonts/%.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(GREEN)[FONT]$(RESET) $<"
 	$(Q)$(call FONT_COMPILE) -c $< -o $@ || { \
 		echo "$(RED)✗ Font compilation failed:$(RESET) $<"; \

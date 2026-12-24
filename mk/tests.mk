@@ -1250,14 +1250,14 @@ CATCH2_COMPILE = $(CXX) $(CXXFLAGS) $(TEST_DBG_FLAGS) $(1)
 # Compile test main (Catch2 runner)
 # Note: No DEPFLAGS for Catch2 infrastructure - rarely changes
 $(TEST_MAIN_OBJ): $(TEST_DIR)/test_main.cpp $(TEST_DIR)/test_helpers/stale_binary_check.h $(TEST_DIR)/test_helpers/test_sandbox.h $(ABI_STAMP) $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[TEST-MAIN]$(RESET) $<"
 	$(Q)$(call TEST_MAIN_COMPILE) -c $< -o $@
 
 # Compile Catch2 amalgamated source
 # Note: No DEPFLAGS - this is third-party code that never changes
 $(CATCH2_OBJ): $(TEST_DIR)/catch_amalgamated.cpp $(FLAGS_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[CATCH2]$(RESET) $<"
 	$(Q)$(call CATCH2_COMPILE) -c $< -o $@
 
@@ -1268,7 +1268,7 @@ $(CATCH2_OBJ): $(TEST_DIR)/catch_amalgamated.cpp $(FLAGS_STAMP)
 # Compile UI test utilities
 # Uses DEPFLAGS to track header dependencies
 $(UI_TEST_UTILS_OBJ): $(TEST_DIR)/ui_test_utils.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[UI-TEST]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1276,7 +1276,7 @@ $(UI_TEST_UTILS_OBJ): $(TEST_DIR)/ui_test_utils.cpp $(LIBHV_LIB) $(LIBHV_JSON_HE
 # Compile LVGL test fixture (shared base class for UI tests)
 # Uses DEPFLAGS to track header dependencies
 $(LVGL_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[LVGL-FIXTURE]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1284,7 +1284,7 @@ $(LVGL_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_test_fixture.cpp $(LIBHV_LIB) $(LIBHV
 # Compile HelixScreen test fixture (base class that resets process singletons)
 # Uses DEPFLAGS to track header dependencies
 $(HELIX_TEST_FIXTURE_OBJ): $(TEST_DIR)/helix_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[HELIX-FIXTURE]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1292,7 +1292,7 @@ $(HELIX_TEST_FIXTURE_OBJ): $(TEST_DIR)/helix_test_fixture.cpp $(LIBHV_LIB) $(LIB
 # Compile test fixtures (reusable fixtures with mock initialization helpers)
 # Uses DEPFLAGS to track header dependencies
 $(TEST_FIXTURES_OBJ): $(TEST_DIR)/test_fixtures.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[TEST-FIXTURE]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1301,7 +1301,7 @@ $(TEST_FIXTURES_OBJ): $(TEST_DIR)/test_fixtures.cpp $(LIBHV_LIB) $(LIBHV_JSON_HE
 # Uses DEPFLAGS to track header dependencies
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(LVGL_UI_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_ui_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(CYAN)[UI-FIXTURE]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1324,7 +1324,7 @@ TEST_WARN_FLAGS := -Werror=type-limits
 # Uses DEPFLAGS to track header dependencies for incremental rebuilds
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/tests/%.o: $(TEST_UNIT_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[TEST]$(RESET) $<"
 	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
@@ -1332,7 +1332,7 @@ $(OBJ_DIR)/tests/%.o: $(TEST_UNIT_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON
 # Compile application subdirectory test sources
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/tests/application/%.o: $(TEST_UNIT_DIR)/application/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[TEST-APP]$(RESET) $<"
 	$(Q)$(call TEST_APP_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_APP_COMPILE),$<,$@)
@@ -1343,12 +1343,12 @@ $(OBJ_DIR)/tests/application/%.o: $(TEST_UNIT_DIR)/application/%.cpp lv_conf.h $
 # hconfig.h that $(LIBHV_INC) pulls in; without it a parallel build can read
 # the header while configure is still writing it.
 $(DNS_RESOLV_OBJ): $(LIBHV_DIR)/base/dns_resolv.c $(LIBHV_LIB)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[TEST-C]$(RESET) $<"
 	$(Q)$(CC) $(CFLAGS) -I$(LIBHV_DIR)/base $(LIBHV_INC) -c $< -o $@
 
 $(OBJ_DIR)/tests/lv_evdev_under_test.o: $(LVGL_DIR)/src/drivers/evdev/lv_evdev.c lv_conf.h $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[TEST-C]$(RESET) $<"
 	$(Q)$(call LVGL_C_COMPILE) -DHELIX_TEST_EVDEV -c $< -o $@
 
@@ -1356,7 +1356,7 @@ $(OBJ_DIR)/tests/lv_evdev_under_test.o: $(LVGL_DIR)/src/drivers/evdev/lv_evdev.c
 # Uses DEPFLAGS to track header dependencies
 # Emits .ccj fragment for incremental compile_commands.json generation
 $(OBJ_DIR)/tests/mocks/%.o: $(TEST_MOCK_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
-	$(Q)mkdir -p $(dir $@)
+	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(YELLOW)[MOCK]$(RESET) $<"
 	$(Q)$(call TEST_MOCK_COMPILE,$(DEPFLAGS)) -c $< -o $@
 	$(call emit-compile-command,$(call TEST_MOCK_COMPILE),$<,$@)

@@ -366,6 +366,14 @@ LIBHV_DRY_RUN = $(if $(findstring n,$(firstword -$(MAKEFLAGS))),-n)
 # report names lines inside libhv, and LIBHV_SANITIZE_FLAGS, compiled into that
 # flavour's own archive. libhv's Makefile appends -fPIC, -std and -MMD to either.
 LIBHV_FLAVOUR_FLAGS := $(if $(LIBHV_SANITIZE_FLAGS),CFLAGS="-O2 -g $(LIBHV_SANITIZE_FLAGS)" CXXFLAGS="-O2 -g $(LIBHV_SANITIZE_FLAGS)")
+# libhv's own makefile picks its compiler: $CC and $CXX when the environment has
+# them, else cc and c++. Every object waits for its archive, so an uncached libhv
+# holds up a build whose own compiles all hit. This keeps the compiler and puts
+# ccache in front of it, unless the environment's already has one.
+libhv_with_ccache = $(if $(CCACHE),cc="$${CC:-cc}"; cxx="$${CXX:-c++}"; \
+	case "$$cc" in ("ccache "*|*"/ccache "*) ;; (*) cc="ccache $$cc" ;; esac; \
+	case "$$cxx" in ("ccache "*|*"/ccache "*) ;; (*) cxx="ccache $$cxx" ;; esac; \
+	export CC="$$cc" CXX="$$cxx";)
 libhv-build: MAKEOVERRIDES :=
 libhv-build:
 	$(ECHO) "$(CYAN)Building libhv...$(RESET)"
@@ -415,7 +423,7 @@ else
 	# LDFLAGS= override: see cross-compile branch above for rationale. Critical
 	# for test-asan/test-tsan where the parent invokes us with the project's
 	# full LDFLAGS containing `build/lib/lib*.a` paths.
-	$(Q)$(LIBHV_KEEP_MTIMES) env -u CFLAGS -u CXXFLAGS $(LIBHV_FLAVOUR_FLAGS) $(MAKE) -C $(LIBHV_DIR) OBJDIR="$(LIBHV_OBJDIR)" LIBDIR="$(LIBHV_OBJDIR)/lib" LDFLAGS= libhv
+	$(Q)$(libhv_with_ccache) $(LIBHV_KEEP_MTIMES) env -u CFLAGS -u CXXFLAGS $(LIBHV_FLAVOUR_FLAGS) $(MAKE) -C $(LIBHV_DIR) OBJDIR="$(LIBHV_OBJDIR)" LIBDIR="$(LIBHV_OBJDIR)/lib" LDFLAGS= libhv
 endif
 	# Copy built library from the per-arch out-of-tree objdir to the architecture-
 	# specific output directory. The plain flavour falls back to the in-tree
