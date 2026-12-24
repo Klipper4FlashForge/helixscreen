@@ -487,6 +487,25 @@ after start. No printer board has been measured.
 - **Cost:** the call took 6-9 ms on that VM. The next use of a screen faults its code in again;
   panel switches took 3-17 ms with and without the call there, on a disk far faster than eMMC.
 
+## Memory, desktop mock, before and after the idle-memory work (2026-12-24)
+
+Native x86_64 build, `--test`, 800x480, SDL dummy driver, kernel 6.18, read 85 s after start,
+idle on Home. Mean of three alternated runs per build. No printer board has been measured.
+
+| kB | Before (`03c70a89`) | After |
+|---|---:|---:|
+| `VmRSS` | 63,602 | 24,880 |
+| `RssAnon` | 20,475 | 9,820 |
+| `RssFile` | 43,128 | 15,060 |
+| `VmHWM` | 64,273 | 55,546 |
+
+- **Startup peak barely moves**: the code pages are dropped only once the UI is idle.
+- **It rises with use.** After six panel visits `VmRSS` read 31.6 MB, and 30.4 MB 150 s later: a
+  repeat release waits at least 30 min.
+- **Live heap at idle is about 7.1 MB** (heaptrack): XML engine and widgets 1.9 MB, the SDL window
+  surface 1.5 MB, the log ring 1.1 MB (resident only as it fills), subjects 0.9 MB.
+- Stop every other instance first: the kernel does not evict pages another process maps.
+
 ## Memory, from telemetry
 
 `memory_snapshot` events with more than 10 minutes of uptime, 2026-10-01 to 2026-11-06.
