@@ -1368,6 +1368,15 @@ std::vector<std::string> theme_manager_find_xml_files(const char* directory,
 int theme_manager_token_file_parse_count();
 
 /**
+ * @brief Free the parsed ui_xml tokens token discovery keeps between its passes
+ *
+ * Discovery makes many passes per theme init or layout refresh and reuses each file's
+ * parse across them. Call once a burst of passes is over; the next pass parses again.
+ * Builds that read the token table (helix::theme_tokens::enabled()) hold almost nothing here.
+ */
+void theme_manager_release_token_cache();
+
+/**
  * @brief Parse all XML files in a directory for constants with a specific suffix
  *
  * Aggregates constants from all XML files in the directory. Files are processed

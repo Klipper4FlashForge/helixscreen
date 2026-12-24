@@ -349,6 +349,7 @@ bool Application::init_display() {
         const helix::LayoutType layout_before = layout.type();
         layout.init(w, h);
         const bool tokens_moved = theme_manager_refresh_layout_constants(disp);
+        theme_manager_release_token_cache();
         helix::refresh_cjk_filename_glyphs();
         // Built widgets keep the tokens, fonts and layout variant they were built
         // with. Only a change to one of those rebuilds them, so a window drag
@@ -537,6 +538,8 @@ void Application::run_rotation_probe_and_layout() {
     // startup seed (theme_manager_init) and the rotation-probe refresh both ran
     // before this point and could only see detect_layout_type(). #1255.
     theme_manager_refresh_orientation();
+    // The startup token passes are over.
+    theme_manager_release_token_cache();
     spdlog::info("[Application] Layout: {} ({})", layout_mgr.name(),
                  layout_mgr.is_standard() ? "default" : "override");
 }

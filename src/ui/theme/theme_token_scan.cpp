@@ -160,6 +160,16 @@ std::shared_ptr<const XmlTokens> parse_file_tokens(const char* filepath) {
     return tokens;
 }
 
+struct FileTokenCache {
+    std::mutex mutex;
+    std::unordered_map<std::string, CachedFile> files;
+};
+
+FileTokenCache& file_token_cache() {
+    static FileTokenCache cache;
+    return cache;
+}
+
 /// The file's tokens, parsed once and reused while the file is unchanged.
 ///
 /// Discovery makes roughly 25 passes over ui_xml/ per theme init or layout
@@ -168,8 +178,7 @@ std::shared_ptr<const XmlTokens> parse_file_tokens(const char* filepath) {
 /// still moves the stat and is re-read. ESP32 serves ui_xml from a read-only
 /// image, so its entries are never revalidated.
 std::shared_ptr<const XmlTokens> file_tokens(const char* filepath) {
-    static std::mutex mutex;
-    static std::unordered_map<std::string, CachedFile> cache;
+    auto& [mutex, cache] = file_token_cache();
 
 #if defined(HELIX_PLATFORM_ESP32)
     {
@@ -218,6 +227,13 @@ std::shared_ptr<const XmlTokens> file_tokens(const char* filepath) {
 
 int64_t helix::theme::detail::set_token_racy_window_ns(int64_t ns) {
     return g_racy_window_ns.exchange(ns, std::memory_order_relaxed);
+}
+
+void theme_manager_release_token_cache() {
+    std::unordered_map<std::string, CachedFile> released;
+    auto& cache = file_token_cache();
+    std::lock_guard<std::mutex> lock(cache.mutex);
+    released.swap(cache.files);
 }
 
 int theme_manager_token_file_parse_count() {

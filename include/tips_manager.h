@@ -18,16 +18,13 @@ namespace helix {
 /**
  * @brief Printing tip data structure
  *
- * Represents a single tip from the tips database with all metadata.
+ * What the UI shows of a tip. The database's other fields (tags, difficulty, priority,
+ * related settings) describe it to authors and are not loaded: every tip stays cached.
  */
 struct PrintingTip {
     std::string id;
     std::string title;
     std::string content;
-    std::vector<std::string> tags;
-    std::string difficulty; // "beginner", "intermediate", "advanced"
-    std::string priority;   // "high", "medium", "low"
-    std::vector<std::string> related_settings;
     std::string category; // Category name for easy reference
     std::string heading;  // Detail dialog title when it differs from `title`; empty uses `title`
 };

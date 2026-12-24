@@ -7,7 +7,7 @@
 #include "invalid_sample_tracker.h"
 #include "moonraker_types.h"
 
-#include <array>
+#include <cstddef>
 #include <cstdint>
 #include <functional>
 #include <memory>
@@ -218,12 +218,43 @@ class TemperatureHistoryManager {
 
     /**
      * @brief Per-heater circular buffer for temperature samples
+     *
+     * Holds no buffer until the first sample and grows to kHistorySize as samples
+     * arrive. Indices run in chronological order, 0 being the oldest sample held.
      */
-    struct HeaterHistory {
-        std::array<TempSample, kHistorySize> samples{}; ///< Circular buffer
-        int write_index = 0;        ///< Next write position (0 to kHistorySize-1)
-        int count = 0;              ///< Number of samples stored (0 to kHistorySize)
+    class HeaterHistory {
+      public:
+        int count() const {
+            return static_cast<int>(ring_.size());
+        }
+        TempSample at(int index) const;
+
+        /// Append, overwriting the oldest sample once kHistorySize are held.
+        void push(const TempSample& sample);
+
+        /// Replace everything held with the newest kHistorySize of @p samples.
+        void assign(const std::vector<TempSample>& samples);
+
+        /// Change the target of the newest sample. Requires count() > 0.
+        void set_newest_target(int target_deci);
+
         int64_t last_sample_ms = 0; ///< Timestamp of last stored sample (for throttling)
+
+      private:
+        /// TempSample in 10 bytes instead of 16. Accepted temperatures stop at 400°C, and
+        /// 48 bits of milliseconds outlast any clock.
+        struct PackedSample {
+            uint16_t time_ms[3]; ///< low word first
+            int16_t temp_deci;
+            int16_t target_deci;
+        };
+        static_assert(sizeof(PackedSample) == 10, "a sample is five 16-bit words");
+
+        static PackedSample pack(const TempSample& sample);
+        size_t slot(int index) const;
+
+        std::vector<PackedSample> ring_;
+        size_t oldest_ = 0; ///< Slot of the oldest sample; 0 until the ring is full
     };
 
     /**

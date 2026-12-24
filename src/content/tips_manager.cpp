@@ -13,6 +13,7 @@
 #include <algorithm>
 #include <cctype>
 #include <sys/stat.h>
+#include <utility>
 
 using namespace helix;
 
@@ -125,10 +126,11 @@ void TipsManager::build_tips_cache() {
                 continue;
             }
             PrintingTip tip = json_to_tip(tip_json, category_key);
-            tips_cache.push_back(tip);
+            tips_cache.push_back(std::move(tip));
         }
     }
 
+    tips_cache.shrink_to_fit();
     spdlog::trace("[TipsManager] Built cache with {} tips", tips_cache.size());
 }
 
@@ -143,25 +145,7 @@ PrintingTip TipsManager::json_to_tip(const json& tip_json, const std::string& ca
     tip.id = helix::json_util::safe_string(tip_json, "id");
     tip.title = helix::json_util::safe_string(tip_json, "title");
     tip.content = helix::json_util::safe_string(tip_json, "content");
-    tip.difficulty = helix::json_util::safe_string(tip_json, "difficulty");
-    tip.priority = helix::json_util::safe_string(tip_json, "priority");
     tip.category = category;
-
-    if (const json* tags = helix::json_util::find_array(tip_json, "tags")) {
-        for (const auto& tag : *tags) {
-            if (tag.is_string()) {
-                tip.tags.push_back(tag.get<std::string>());
-            }
-        }
-    }
-
-    if (const json* related = helix::json_util::find_array(tip_json, "related_settings")) {
-        for (const auto& setting : *related) {
-            if (setting.is_string()) {
-                tip.related_settings.push_back(setting.get<std::string>());
-            }
-        }
-    }
 
     return tip;
 }

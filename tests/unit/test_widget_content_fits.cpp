@@ -119,10 +119,6 @@ std::string pin_tips_to_the_longest_title() {
     tip["id"] = longest.id;
     tip["title"] = longest.title;
     tip["content"] = longest.content;
-    tip["tags"] = longest.tags;
-    tip["difficulty"] = longest.difficulty;
-    tip["priority"] = longest.priority;
-    tip["related_settings"] = longest.related_settings;
     nlohmann::json database;
     database["version"] = tips.get_version();
     database["categories"][longest.category]["tips"] = nlohmann::json::array({tip});
