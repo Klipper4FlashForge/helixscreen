@@ -4,6 +4,25 @@
 
 #include "filament_slot_override.h"
 
+#include <tuple>
+
+namespace helix {
+
+// Out of line: comparing and copying the 23-field tuples costs every file that
+// includes ams_types.h far more to compile than the rest of SlotInfo.
+bool SlotInfo::assign_filament_fields(const SlotInfo& other) {
+    auto fields = [](auto& s) {
+        return std::tuple_cat(identity_fields(s),
+                              std::tie(s.multi_color_hexes, s.color_mode, s.translucent,
+                                       s.nozzle_temp_min, s.nozzle_temp_max, s.bed_temp));
+    };
+    const bool changed = fields(*this) != fields(other);
+    fields(*this) = fields(other);
+    return changed;
+}
+
+} // namespace helix
+
 namespace helix::ams {
 
 SlotStatus narrow_status(SlotStatus backend_status, bool present) {

@@ -36,9 +36,7 @@ namespace helix::json_util {
 /// removes the one failure free-form text makes routine.
 ///
 /// @param indent  As json::dump(): -1 is compact, >= 0 pretty-prints.
-inline std::string safe_dump(const nlohmann::json& j, int indent = -1) {
-    return j.dump(indent, ' ', false, nlohmann::json::error_handler_t::replace);
-}
+std::string safe_dump(const nlohmann::json& j, int indent = -1);
 
 // Every reader below is non-throwing: a missing key, a JSON null, a value of the
 // wrong type or one out of range for the result yields the caller's default.
@@ -51,86 +49,11 @@ namespace detail {
 
 /// Convert a JSON value to int64_t. Returns false (leaving `out` untouched) if
 /// the value is not a number/numeric-string or does not fit in an int64_t.
-inline bool to_i64(const nlohmann::json& v, std::int64_t& out) {
-    if (v.is_number_unsigned()) {
-        const std::uint64_t u = v.get<std::uint64_t>();
-        if (u > static_cast<std::uint64_t>(std::numeric_limits<std::int64_t>::max())) {
-            return false;
-        }
-        out = static_cast<std::int64_t>(u);
-        return true;
-    }
-    if (v.is_number_integer()) {
-        out = v.get<std::int64_t>();
-        return true;
-    }
-    if (v.is_number_float()) {
-        const double d = v.get<double>();
-        // -2^63 is exactly representable as a double; 2^63 is too, hence the
-        // asymmetric comparison (values >= 2^63 do not fit).
-        if (!std::isfinite(d) || d < -9223372036854775808.0 || d >= 9223372036854775808.0) {
-            return false;
-        }
-        out = static_cast<std::int64_t>(d);
-        return true;
-    }
-    if (v.is_string()) {
-        const auto parsed = text_io::parse_leading<long long>(v.get_ref<const std::string&>());
-        if (!parsed) {
-            return false;
-        }
-        out = *parsed;
-        return true;
-    }
-    return false;
-}
+bool to_i64(const nlohmann::json& v, std::int64_t& out);
 
 /// Convert a JSON value to uint64_t. Returns false (leaving `out` untouched) if
 /// the value is not a number/numeric-string, is negative, or overflows.
-inline bool to_u64(const nlohmann::json& v, std::uint64_t& out) {
-    if (v.is_number_unsigned()) {
-        out = v.get<std::uint64_t>();
-        return true;
-    }
-    if (v.is_number_integer()) {
-        const std::int64_t i = v.get<std::int64_t>();
-        if (i < 0) {
-            return false;
-        }
-        out = static_cast<std::uint64_t>(i);
-        return true;
-    }
-    if (v.is_number_float()) {
-        const double d = v.get<double>();
-        // 2^64 is exactly representable as a double; values >= it do not fit.
-        if (!std::isfinite(d) || d < 0.0 || d >= 18446744073709551616.0) {
-            return false;
-        }
-        out = static_cast<std::uint64_t>(d);
-        return true;
-    }
-    if (v.is_string()) {
-        const std::string& s = v.get_ref<const std::string&>();
-        // strtoull silently WRAPS a negative literal ("-1" -> 2^64-1), so
-        // reject a sign explicitly before parsing.
-        for (char c : s) {
-            if (std::isspace(static_cast<unsigned char>(c))) {
-                continue;
-            }
-            if (c == '-') {
-                return false;
-            }
-            break;
-        }
-        const auto parsed = text_io::parse_leading<unsigned long long>(s);
-        if (!parsed) {
-            return false;
-        }
-        out = *parsed;
-        return true;
-    }
-    return false;
-}
+bool to_u64(const nlohmann::json& v, std::uint64_t& out);
 
 /// An object key given as a literal or a std::string, so find_* callers need no
 /// `.c_str()`. Only valid for the duration of the call it is passed to.
@@ -202,16 +125,8 @@ const nlohmann::json* find_path(const nlohmann::json& j, const char* key, Rest..
 /// even though their own schema calls it a string - and a reader that has
 /// confirmed that is the case opts in here rather than hand-rolling the
 /// widened copy.
-inline std::string as_string(const nlohmann::json& v, const std::string& def = "",
-                             bool accept_number = false) {
-    if (v.is_string()) {
-        return v.get<std::string>();
-    }
-    if (accept_number && v.is_number_integer()) {
-        return std::to_string(v.get<long long>());
-    }
-    return def;
-}
+std::string as_string(const nlohmann::json& v, const std::string& def = "",
+                      bool accept_number = false);
 
 /// A float from a number or a numeric string; non-finite values yield @p def.
 inline float as_float(const nlohmann::json& v, float def = 0.0f) {
@@ -256,32 +171,7 @@ inline double as_double(const nlohmann::json& v, double def = 0.0) {
 /// be treated as "no reading available" and skipped entirely, rather than
 /// silently collapsing to `def` — see ams_backend_snapmaker.cpp for that idiom.
 /// Use this helper when a default genuinely is the right answer.
-inline bool as_bool(const nlohmann::json& v, bool def = false) {
-    if (v.is_boolean()) {
-        return v.get<bool>();
-    }
-    if (v.is_number()) {
-        const double d = v.get<double>();
-        if (!std::isfinite(d)) {
-            return def;
-        }
-        return d != 0.0;
-    }
-    if (v.is_string()) {
-        std::string s = v.get<std::string>();
-        for (char& c : s) {
-            c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
-        }
-        if (s == "true" || s == "1" || s == "yes" || s == "on") {
-            return true;
-        }
-        if (s == "false" || s == "0" || s == "no" || s == "off") {
-            return false;
-        }
-        return def;
-    }
-    return def;
-}
+bool as_bool(const nlohmann::json& v, bool def = false);
 
 /// An int from a number or a numeric string. Values outside the int range
 /// yield @p def: a JSON 5000000000 is `def`, not a truncated 705032704.
