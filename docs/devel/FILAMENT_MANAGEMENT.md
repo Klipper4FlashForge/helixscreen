@@ -361,8 +361,8 @@ Machines that carry two kinds of hardware are modelled inside one backend, never
 
 `AmsState` holds the printer's one backend: `AmsState::init_backend_from_hardware()` creates it
 from the one detected system and `get_backend()` returns it (nullptr with none). It lives in
-`AmsBackendRegistry` (`registry_`) as backend 0. Its slots publish through the flat per-slot subject arrays (`slot_colors_[kMaxSlots]`, `slot_statuses_[]`,
-`slot_fills_[]`, ...) that the XML binds as `ams_slot_<n>_*`. The token'd accessors
+`AmsBackendRegistry` (`registry_`) as backend 0. Its slots publish through per-slot subject blocks (`AmsState::SlotSubjects`: color, status, fill, ...),
+made when a slot is first synced or asked for, under the names `ams_slot_<n>_*`. The token'd accessors
 (`get_slot_color_subject(slot, SubjectLifetime&)` and its siblings) return those same subjects
 with `get_subjects_lifetime()`, which dies in `deinit_subjects()`.
 
@@ -1501,11 +1501,12 @@ Key files:
 
 Every unit card binds its temperature/humidity badge to a set of seven per-unit
 subjects named `ams_env_ind_<unit>_{temp_text, humidity_text, humidity_status,
-humidity_visible, visible, drying_active, drying_text}`. `AmsState` allocates
-those statically, one set per unit, up to `AmsState::kMaxUnits` - **16**. That value is
+humidity_visible, visible, drying_active, drying_text}`. `AmsState` makes
+one set per unit the first time a sync or a card names that unit, up to
+`AmsState::kMaxUnits` - **16**. That value is
 `helix::kAmsMaxUnits` (`include/ams_types.h`), which also sizes
 `SystemPathData::kMaxUnits`, so the widest rig the path canvas draws always has a
-badge to bind. Each unit adds 11 registered subjects and 64 bytes of text buffers.
+badge to bind. Each unit adds 13 registered subjects and 64 bytes of text buffers.
 
 Cards are created for **every** unit the backend reports, cap or no cap.
 `AmsState::env_indicator_subject_names(unit_index)` is the single place that

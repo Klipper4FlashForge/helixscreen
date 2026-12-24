@@ -49,7 +49,125 @@ lv_subject_t* with_lifetime(lv_subject_t* subject, SubjectLifetime owner_token,
     return subject;
 }
 
+/// Runs @p fn on the XML name and subject of every named member of slot or unit block
+/// @p block, index @p index.
+template <typename Block, typename Fn> void each_xml_name(Block& block, int index, Fn&& fn) {
+    block.each_name([&](const char* family, const char* field, helix::Subject& subject) {
+        char name[48];
+        snprintf(name, sizeof(name), "%s_%d_%s", family, index, field);
+        fn(name, &subject);
+    });
+}
+
 } // namespace
+
+AmsState::SlotSubjects& AmsState::slot_subjects(int slot_index) {
+    auto& block = slot_blocks_[slot_index];
+    if (!block) {
+        assert_main_thread();
+        block = std::make_unique<SlotSubjects>();
+        if (blocks_live_)
+            start_slot_subjects(slot_index);
+    }
+    return *block;
+}
+
+AmsState::UnitSubjects& AmsState::unit_subjects(int unit_index) {
+    auto& block = unit_blocks_[unit_index];
+    if (!block) {
+        assert_main_thread();
+        block = std::make_unique<UnitSubjects>();
+        if (blocks_live_)
+            start_unit_subjects(unit_index);
+    }
+    return *block;
+}
+
+void AmsState::start_slot_subjects(int slot_index) {
+    SlotSubjects& s = *slot_blocks_[slot_index];
+    s.color.init_int(static_cast<int>(kAmsDefaultSlotColor));
+    s.status.init_int(static_cast<int>(SlotStatus::UNKNOWN));
+    s.remaining.init_string(s.remaining_buf, nullptr, sizeof(s.remaining_buf), "");
+    s.drying.init_int(static_cast<int>(helix::printer::ZoneDryingState::Idle));
+    s.material.init_string(s.material_buf, nullptr, sizeof(s.material_buf), "");
+    s.name.init_string(s.name_buf, nullptr, sizeof(s.name_buf), "");
+    // -1 = "no data yet": the ams_slot widget leaves its render as it is.
+    s.fill.init_int(-1);
+    s.paint.init_int(0);
+    s.segment.init_int(static_cast<int>(PathSegment::NONE));
+    s.toolhead_present.init_int(0);
+    s.active_loaded.init_int(0);
+    s.lane_state.init_int(static_cast<int>(helix::ui::LaneState::Empty));
+    s.has_error.init_int(0);
+    s.error_severity.init_int(static_cast<int>(SlotError::Severity::INFO));
+
+    subjects_.register_subject(&s.paint);
+    each_xml_name(s, slot_index, [this](const char* name, lv_subject_t* subject) {
+        subjects_.publish(block_names_published_ ? name : nullptr, subject);
+    });
+}
+
+void AmsState::start_unit_subjects(int unit_index) {
+    UnitSubjects& u = *unit_blocks_[unit_index];
+    u.temp.init_int(0);
+    u.humidity.init_int(0);
+    u.absent.init_int(0);
+    u.disconnected.init_int(0);
+    u.logo_color.init_int(0);
+    u.env_temp_text.init_string(u.env_temp_text_buf, nullptr, sizeof(u.env_temp_text_buf), "---");
+    u.env_humidity_text.init_string(u.env_humidity_text_buf, nullptr,
+                                    sizeof(u.env_humidity_text_buf), "---");
+    u.env_humidity.init_int(-1);
+    u.env_humidity_status.init_int(0);
+    u.env_humidity_visible.init_int(0);
+    u.env_visible.init_int(0);
+    u.env_drying_active.init_int(0);
+    u.env_drying_text.init_string(u.env_drying_text_buf, nullptr, sizeof(u.env_drying_text_buf),
+                                  "");
+
+    each_xml_name(u, unit_index, [this](const char* name, lv_subject_t* subject) {
+        subjects_.publish(block_names_published_ ? name : nullptr, subject);
+    });
+}
+
+void AmsState::republish_block_names() {
+    block_names_published_ = true;
+    const auto publish_name = [](const char* name, lv_subject_t* subject) {
+        helix::xml::register_subject_in_current_scope(name, subject);
+    };
+    for (int i = 0; i < kMaxSlots; ++i) {
+        if (slot_blocks_[i])
+            each_xml_name(*slot_blocks_[i], i, publish_name);
+    }
+    for (int i = 0; i < kMaxUnits; ++i) {
+        if (unit_blocks_[i])
+            each_xml_name(*unit_blocks_[i], i, publish_name);
+    }
+}
+
+lv_subject_t* AmsState::slot_subject(int slot_index, helix::Subject SlotSubjects::*member) {
+    if (slot_index < 0 || slot_index >= kMaxSlots) {
+        return nullptr;
+    }
+    return &(slot_subjects(slot_index).*member);
+}
+
+lv_subject_t* AmsState::unit_subject(int unit_index, helix::Subject UnitSubjects::*member) {
+    if (unit_index < 0 || unit_index >= kMaxUnits) {
+        return nullptr;
+    }
+    return &(unit_subjects(unit_index).*member);
+}
+
+uint32_t AmsState::units_with_subjects() const {
+    static_assert(kMaxUnits <= 32);
+    uint32_t units = 0;
+    for (int i = 0; i < kMaxUnits; ++i) {
+        if (unit_blocks_[i])
+            units |= 1u << i;
+    }
+    return units;
+}
 
 void AmsState::init_subjects(bool register_xml) {
     assert_main_thread();
@@ -344,190 +462,20 @@ void AmsState::init_subjects(bool register_xml) {
     INIT_SUBJECT_STRING(buffer_lean_text, "", subjects_, register_xml);
     INIT_SUBJECT_STRING(buffer_target_text, "", subjects_, register_xml);
 
-    // Per-slot subjects (dynamic names require manual init)
-    char name_buf[32];
+    // Slot and unit subjects live in blocks made on first use (slot_subjects()). The first
+    // of each always exists: unit cards bind unit 0's names by default.
+    blocks_live_ = true;
+    block_names_published_ = register_xml;
     for (int i = 0; i < kMaxSlots; ++i) {
-        slot_colors_[i].init_int(static_cast<int>(kAmsDefaultSlotColor));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_color", i);
-        subjects_.register_subject(&slot_colors_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_colors_[i]);
-
-        slot_statuses_[i].init_int(static_cast<int>(SlotStatus::UNKNOWN));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_status", i);
-        subjects_.register_subject(&slot_statuses_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_statuses_[i]);
-
-        slot_remaining_[i].init_string(slot_remaining_buf_[i], nullptr,
-                                       sizeof(slot_remaining_buf_[i]), "");
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_remaining", i);
-        subjects_.register_subject(&slot_remaining_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_remaining_[i]);
-
-        slot_drying_[i].init_int(static_cast<int>(helix::printer::ZoneDryingState::Idle));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_drying", i);
-        subjects_.register_subject(&slot_drying_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_drying_[i]);
-
-        slot_materials_[i].init_string(slot_materials_buf_[i], nullptr,
-                                       sizeof(slot_materials_buf_[i]), "");
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_material", i);
-        subjects_.register_subject(&slot_materials_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_materials_[i]);
-
-        slot_names_[i].init_string(slot_names_buf_[i], nullptr, sizeof(slot_names_buf_[i]), "");
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_name", i);
-        subjects_.register_subject(&slot_names_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_names_[i]);
-
-        // Per-slot fill percent (SlotInfo::display_fill_pct encoding: 0-100, -1
-        // = unknown). Observed by the ams_slot widget so spool fill renders from
-        // state on every panel. -1 initial → "no data yet, leave render as-is".
-        slot_fills_[i].init_int(-1);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_fill", i);
-        subjects_.register_subject(&slot_fills_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_fills_[i]);
-
-        // Per-slot paint key, C++ only: lane spools repaint on it.
-        slot_paints_[i].init_int(0);
-        subjects_.register_subject(&slot_paints_[i], nullptr);
-
-        // Per-slot LIVE state subjects (path segment, toolhead-present, active-loaded)
-        slot_segments_[i].init_int(static_cast<int>(PathSegment::NONE));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_segment", i);
-        subjects_.register_subject(&slot_segments_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_segments_[i]);
-
-        slot_toolhead_present_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_toolhead_present", i);
-        subjects_.register_subject(&slot_toolhead_present_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_toolhead_present_[i]);
-
-        slot_active_loaded_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_active_loaded", i);
-        subjects_.register_subject(&slot_active_loaded_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_active_loaded_[i]);
-
-        slot_lane_states_[i].init_int(static_cast<int>(helix::ui::LaneState::Empty));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_lane_state", i);
-        subjects_.register_subject(&slot_lane_states_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_lane_states_[i]);
-
-        // Per-slot error state, published so a lane bar can draw its own
-        // status line from subjects. has_error = BLOCKED or a carried
-        // SlotError; severity defaults to INFO when no error is carried.
-        slot_has_error_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_has_error", i);
-        subjects_.register_subject(&slot_has_error_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_has_error_[i]);
-
-        slot_error_severity_[i].init_int(static_cast<int>(SlotError::Severity::INFO));
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_error_severity", i);
-        subjects_.register_subject(&slot_error_severity_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &slot_error_severity_[i]);
+        if (slot_blocks_[i])
+            start_slot_subjects(i);
     }
-
-    // Per-unit environment subjects (CFS temperature/humidity)
+    slot_subjects(0);
     for (int i = 0; i < kMaxUnits; ++i) {
-        unit_temp_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_temp", i);
-        subjects_.register_subject(&unit_temp_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &unit_temp_[i]);
-
-        unit_humidity_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_humidity", i);
-        subjects_.register_subject(&unit_humidity_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &unit_humidity_[i]);
-
-        unit_absent_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_absent", i);
-        subjects_.register_subject(&unit_absent_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &unit_absent_[i]);
-
-        unit_disconnected_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_disconnected", i);
-        subjects_.register_subject(&unit_disconnected_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &unit_disconnected_[i]);
-
-        unit_logo_color_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_logo_color", i);
-        subjects_.register_subject(&unit_logo_color_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &unit_logo_color_[i]);
+        if (unit_blocks_[i])
+            start_unit_subjects(i);
     }
-
-    // Per-unit environment indicator display subjects (formatted text for XML binding)
-    for (int i = 0; i < kMaxUnits; ++i) {
-        char name_buf[48];
-
-        env_ind_temp_text_[i].init_string(env_ind_temp_text_buf_[i], nullptr, kEnvIndTextBufSize,
-                                          "---");
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_temp_text", i);
-        subjects_.register_subject(&env_ind_temp_text_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_temp_text_[i]);
-
-        env_ind_humidity_text_[i].init_string(env_ind_humidity_text_buf_[i], nullptr,
-                                              kEnvIndTextBufSize, "---");
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_text", i);
-        subjects_.register_subject(&env_ind_humidity_text_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_text_[i]);
-
-        env_ind_humidity_[i].init_int(-1);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity", i);
-        subjects_.register_subject(&env_ind_humidity_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_[i]);
-
-        env_ind_humidity_status_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_status", i);
-        subjects_.register_subject(&env_ind_humidity_status_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_status_[i]);
-
-        env_ind_humidity_visible_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_visible", i);
-        subjects_.register_subject(&env_ind_humidity_visible_[i],
-                                   register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_visible_[i]);
-
-        env_ind_visible_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_visible", i);
-        subjects_.register_subject(&env_ind_visible_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_visible_[i]);
-
-        env_ind_drying_active_[i].init_int(0);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_drying_active", i);
-        subjects_.register_subject(&env_ind_drying_active_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_drying_active_[i]);
-
-        env_ind_drying_text_[i].init_string(env_ind_drying_text_buf_[i], nullptr,
-                                            kEnvIndDryingBufSize, "");
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_drying_text", i);
-        subjects_.register_subject(&env_ind_drying_text_[i], register_xml ? name_buf : nullptr);
-        if (register_xml)
-            helix::xml::register_subject_in_current_scope(name_buf, &env_ind_drying_text_[i]);
-    }
+    unit_subjects(0);
 
     INIT_SUBJECT_INT(ams_unit_view_active, 0, subjects_, register_xml);
     INIT_SUBJECT_INT(ams_page_count, 0, subjects_, register_xml);
@@ -813,7 +761,7 @@ void AmsState::register_xml_subject_names() {
     // init already published are harmlessly re-published.
     //
     // MUST mirror the registration list in init_subjects(): same names, same
-    // order, same loops. A name registered there but not here stays
+    // order. A name registered there but not here stays
     // unpublished after a register_xml=false first init
     // (prestonbrown/helixscreen#1374). scripts/check_ams_xml_mirror.py fails
     // the commit when the two name sets differ.
@@ -992,50 +940,7 @@ void AmsState::register_xml_subject_names() {
     helix::xml::register_subject_in_current_scope("buffer_lean_text", &buffer_lean_text_);
     helix::xml::register_subject_in_current_scope("buffer_target_text", &buffer_target_text_);
 
-    // Per-slot subjects (snprintf'd names)
-    char name_buf[48];
-    for (int i = 0; i < kMaxSlots; ++i) {
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_color", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_colors_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_status", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_statuses_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_remaining", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_remaining_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_drying", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_drying_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_material", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_materials_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_name", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_names_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_fill", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_fills_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_segment", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_segments_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_toolhead_present", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_toolhead_present_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_active_loaded", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_active_loaded_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_lane_state", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_lane_states_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_has_error", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_has_error_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_slot_%d_error_severity", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &slot_error_severity_[i]);
-    }
-
-    // Per-unit environment subjects (CFS temperature/humidity)
-    for (int i = 0; i < kMaxUnits; ++i) {
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_temp", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &unit_temp_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_humidity", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &unit_humidity_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_absent", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &unit_absent_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_disconnected", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &unit_disconnected_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_unit_%d_logo_color", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &unit_logo_color_[i]);
-    }
+    republish_block_names();
     helix::xml::register_subject_in_current_scope("ams_viewed_unit_disconnected",
                                                   &viewed_unit_disconnected_);
     helix::xml::register_subject_in_current_scope("ams_unit_view_active", &ams_unit_view_active_);
@@ -1052,26 +957,6 @@ void AmsState::register_xml_subject_names() {
                                                   &ams_units_dryer_version_);
     helix::xml::register_subject_in_current_scope("ams_all_units_disconnected",
                                                   &all_units_disconnected_);
-
-    // Per-unit environment indicator display subjects
-    for (int i = 0; i < kMaxUnits; ++i) {
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_temp_text", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_temp_text_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_text", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_text_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_status", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_status_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_humidity_visible", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_humidity_visible_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_visible", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_visible_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_drying_active", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_drying_active_[i]);
-        snprintf(name_buf, sizeof(name_buf), "ams_env_ind_%d_drying_text", i);
-        helix::xml::register_subject_in_current_scope(name_buf, &env_ind_drying_text_[i]);
-    }
 
     // Off-flag placeholders and detail-view env indicator mirrors
     helix::xml::register_subject_in_current_scope(kEnvIndOffFlagSubject, &env_ind_off_flag_);
@@ -1136,89 +1021,58 @@ void AmsState::deinit_subjects() {
 #endif
 
     subjects_.deinit_all();
+    blocks_live_ = false;
+    block_names_published_ = false;
 
     initialized_ = false;
     spdlog::trace("[AMS State] Subjects deinitialized");
 }
 
 lv_subject_t* AmsState::get_slot_color_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_colors_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::color);
 }
 
 lv_subject_t* AmsState::get_slot_status_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_statuses_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::status);
 }
 
 lv_subject_t* AmsState::get_slot_lane_state_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_lane_states_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::lane_state);
 }
 
 lv_subject_t* AmsState::get_slot_has_error_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_has_error_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::has_error);
 }
 
 lv_subject_t* AmsState::get_slot_error_severity_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_error_severity_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::error_severity);
 }
 
 lv_subject_t* AmsState::get_slot_remaining_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_remaining_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::remaining);
 }
 
 lv_subject_t* AmsState::get_slot_drying_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_drying_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::drying);
 }
 
 lv_subject_t* AmsState::get_slot_material_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_materials_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::material);
 }
 
 lv_subject_t* AmsState::get_slot_name_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_names_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::name);
 }
 
 lv_subject_t* AmsState::get_slot_fill_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_fills_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::fill);
 }
 
-// Per-slot LIVE state subjects. The arrays live in the singleton but are
+// Per-slot LIVE state subjects. The blocks live in the singleton but are
 // registered with subjects_, so deinit_subjects() frees their observers; the
 // (slot, SubjectLifetime&) overloads hand out get_subjects_lifetime() (#1700).
 lv_subject_t* AmsState::get_slot_segment_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_segments_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::segment);
 }
 
 lv_subject_t* AmsState::get_slot_segment_subject(int slot_index, SubjectLifetime& lifetime) {
@@ -1226,10 +1080,7 @@ lv_subject_t* AmsState::get_slot_segment_subject(int slot_index, SubjectLifetime
 }
 
 lv_subject_t* AmsState::get_slot_toolhead_present_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_toolhead_present_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::toolhead_present);
 }
 
 lv_subject_t* AmsState::get_slot_toolhead_present_subject(int slot_index,
@@ -1239,10 +1090,7 @@ lv_subject_t* AmsState::get_slot_toolhead_present_subject(int slot_index,
 }
 
 lv_subject_t* AmsState::get_slot_active_loaded_subject(int slot_index) {
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    return &slot_active_loaded_[slot_index];
+    return slot_subject(slot_index, &SlotSubjects::active_loaded);
 }
 
 lv_subject_t* AmsState::get_slot_active_loaded_subject(int slot_index, SubjectLifetime& lifetime) {
@@ -1251,73 +1099,43 @@ lv_subject_t* AmsState::get_slot_active_loaded_subject(int slot_index, SubjectLi
 }
 
 lv_subject_t* AmsState::get_unit_temp_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &unit_temp_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::temp);
 }
 
 lv_subject_t* AmsState::get_unit_humidity_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &unit_humidity_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::humidity);
 }
 
 lv_subject_t* AmsState::get_env_ind_temp_text_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_temp_text_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_temp_text);
 }
 
 lv_subject_t* AmsState::get_env_ind_humidity_text_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_humidity_text_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_humidity_text);
 }
 
 lv_subject_t* AmsState::get_env_ind_visible_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_visible_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_visible);
 }
 
 lv_subject_t* AmsState::get_env_ind_humidity_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_humidity_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_humidity);
 }
 
 lv_subject_t* AmsState::get_env_ind_humidity_status_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_humidity_status_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_humidity_status);
 }
 
 lv_subject_t* AmsState::get_env_ind_humidity_visible_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_humidity_visible_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_humidity_visible);
 }
 
 lv_subject_t* AmsState::get_env_ind_drying_active_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_drying_active_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_drying_active);
 }
 
 lv_subject_t* AmsState::get_env_ind_drying_text_subject(int unit_index) {
-    if (unit_index < 0 || unit_index >= kMaxUnits) {
-        return nullptr;
-    }
-    return &env_ind_drying_text_[unit_index];
+    return unit_subject(unit_index, &UnitSubjects::env_drying_text);
 }
 
 AmsState::EnvIndicatorSubjectNames AmsState::env_indicator_subject_names(int unit_index) {
@@ -1335,6 +1153,8 @@ AmsState::EnvIndicatorSubjectNames AmsState::env_indicator_subject_names(int uni
         return names;
     }
 
+    // A name handed out to bind must resolve, so the unit gets its subjects now.
+    AmsState::instance().unit_subjects(unit_index);
     auto expand = [unit_index](const char* suffix) {
         char buf[48];
         snprintf(buf, sizeof(buf), "ams_env_ind_%d_%s", unit_index, suffix);
@@ -1366,61 +1186,59 @@ std::string unit_flag_subject_name(int unit_index, const char* flag) {
 } // namespace
 
 std::string AmsState::unit_disconnected_subject_name(int unit_index) {
+    AmsState::instance().unit_subject(unit_index, &UnitSubjects::disconnected);
     return unit_flag_subject_name(unit_index, "disconnected");
 }
 
 std::string AmsState::unit_absent_subject_name(int unit_index) {
+    AmsState::instance().unit_subject(unit_index, &UnitSubjects::absent);
     return unit_flag_subject_name(unit_index, "absent");
 }
 
 std::string AmsState::unit_logo_color_subject_name(int unit_index) {
+    AmsState::instance().unit_subject(unit_index, &UnitSubjects::logo_color);
     return unit_flag_subject_name(unit_index, "logo_color");
 }
 
 lv_subject_t* AmsState::slot_subject(int slot_index, SubjectLifetime& lifetime,
-                                     helix::Subject (&subjects)[kMaxSlots]) {
+                                     helix::Subject SlotSubjects::*member) {
     assert_main_thread();
-    lifetime.reset();
-    if (slot_index < 0 || slot_index >= kMaxSlots) {
-        return nullptr;
-    }
-    lifetime = get_subjects_lifetime();
-    return &subjects[slot_index];
+    return with_lifetime(slot_subject(slot_index, member), get_subjects_lifetime(), lifetime);
 }
 
 lv_subject_t* AmsState::get_slot_color_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_colors_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::color);
 }
 
 lv_subject_t* AmsState::get_slot_status_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_statuses_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::status);
 }
 
 lv_subject_t* AmsState::get_slot_fill_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_fills_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::fill);
 }
 
 lv_subject_t* AmsState::get_slot_material_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_materials_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::material);
 }
 
 lv_subject_t* AmsState::get_slot_name_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_names_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::name);
 }
 
 lv_subject_t* AmsState::get_slot_paint_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_paints_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::paint);
 }
 
 lv_subject_t* AmsState::get_slot_lane_state_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_lane_states_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::lane_state);
 }
 
 lv_subject_t* AmsState::get_slot_has_error_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_has_error_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::has_error);
 }
 
 lv_subject_t* AmsState::get_slot_error_severity_subject(int slot_index, SubjectLifetime& lifetime) {
-    return slot_subject(slot_index, lifetime, slot_error_severity_);
+    return slot_subject(slot_index, lifetime, &SlotSubjects::error_severity);
 }
 } // namespace helix
