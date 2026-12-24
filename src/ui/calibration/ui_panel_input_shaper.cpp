@@ -192,10 +192,6 @@ void ui_panel_input_shaper_register_callbacks() {
          [](lv_event_t*) { get_global_input_shaper_panel().handle_chip_y_clicked(10); }},
     });
 
-    // Initialize subjects BEFORE XML creation
-    auto& panel = get_global_input_shaper_panel();
-    panel.init_subjects();
-
     spdlog::debug("[InputShaper] Registered XML event callbacks");
 }
 

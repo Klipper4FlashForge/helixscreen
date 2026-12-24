@@ -70,8 +70,7 @@ struct InputShaperPanelTestAccess; // test-only friend (tests/test_helpers/)
  * ## Usage:
  * ```cpp
  * InputShaperPanel& panel = get_global_input_shaper_panel();
- * panel.init_subjects();  // Once at startup
- * panel.show(screen);   // Creates on first open
+ * panel.show(screen);   // Starts the subjects and creates on first open
  * ```
  */
 class InputShaperPanel : public OverlayBase {
@@ -98,7 +97,7 @@ class InputShaperPanel : public OverlayBase {
     /**
      * @brief Initialize subjects for reactive XML bindings
      *
-     * Must be called BEFORE XML creation (from register_callbacks).
+     * Must be called BEFORE XML creation; show() does.
      * Subject bindings are resolved at XML parse time.
      */
     void init_subjects() override;

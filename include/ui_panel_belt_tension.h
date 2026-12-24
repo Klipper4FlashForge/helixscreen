@@ -711,7 +711,7 @@ void open_belt_tension_panel(lv_obj_t* parent_screen);
  * @brief Register XML event callbacks for belt tension panel
  *
  * Call once at startup before creating any panel_belt_tension XML.
- * Registers callbacks for all button events and initializes subjects.
+ * Registers callbacks for all button events; show() starts the subjects.
  */
 void ui_panel_belt_tension_register_callbacks();
 

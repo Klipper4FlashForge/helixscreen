@@ -252,7 +252,6 @@ void init_screws_tilt_row_handler() {
 void init_zoffset_row_handler() {
     lv_xml_register_event_cb(nullptr, "on_zoffset_row_clicked", esp32_staged_feature_row_cb);
 }
-void init_zoffset_event_callbacks() {}
 
 // src/ui/calibration/ui_panel_calibration_tool_offset.cpp — same staged-row treatment: the
 // row's visibility already tracks a real capability (printer_has_tool_offset_cal
