@@ -17,10 +17,12 @@ INSPECTOR_INTERACTIVE_OBJ := $(OBJ_DIR)/tools/moonraker_inspector_interactive.o
 CPP_TERMINAL_VERSION_STUB_OBJ := $(OBJ_DIR)/tools/cpp_terminal_version_stub.o
 
 # Inspector needs JSON-RPC request tracking (no LVGL, no UI, no SDL2)
-# The tracker + format_utils have zero app dependencies
+# The tracker + format_utils have zero app dependencies; json_utils holds the
+# safe_dump the tracker calls
 INSPECTOR_DEPS := \
 	$(OBJ_DIR)/api/moonraker_request_tracker.o \
 	$(OBJ_DIR)/core/format_utils.o \
+	$(OBJ_DIR)/core/json_utils.o \
 	$(INSPECTOR_INTERACTIVE_OBJ) \
 	$(CPP_TERMINAL_VERSION_STUB_OBJ) \
 	$(CPP_TERMINAL_OBJS) \
