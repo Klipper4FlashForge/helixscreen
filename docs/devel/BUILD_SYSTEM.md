@@ -535,7 +535,7 @@ Fresh starts look the same either way: startup maps nearly all of the text. A bo
 
 **Turning it off.** `make PLATFORM_TARGET=armv7 HOTCODE=0` (or `PLATFORM_TARGET=mips`) links in the default order (it still writes the link map, for a trace). To drop it for good, remove `HOTCODE_LIST` from that platform's block in `mk/cross.mk`.
 
-**Other targets and what is not built.** Only armv7 (CC1, AD5M) has a list. MIPS waits for a K1-class board measured under memory pressure; Pi and K2 have no need. gold is not used on armv7 (a different linker changes relaxation, exidx handling and the static pthread `-u` extraction), and lld cannot read GCC's LTO output. Ideas not done, by expected saving: order the string literals in `.rodata.str*` (0.5-1.0 MB), a second trace on the grouped binary to trim cold functions that share a page with hot ones, a print-time trace unioned with the idle one, `MADV_COLD` on the cold range after startup, and `MADV_RANDOM` on it.
+**Other targets and what is not built.** Only armv7 (CC1, AD5M) has a list. MIPS waits for a K1-class board measured under memory pressure; Pi and K2 have no need. gold is not used on armv7 (a different linker changes relaxation, exidx handling and the static pthread `-u` extraction), and lld cannot read GCC's LTO output. Ideas not done, by expected saving: order the string literals in `.rodata.str*` (0.5-1.0 MB), a second trace on the grouped binary to trim cold functions that share a page with hot ones, and a print-time trace unioned with the idle one. The app itself pages its code out while idle (PERFORMANCE.md § "Dropping unused code while idle").
 
 **Refreshing the list.** Refresh when the coverage warning appears, and at each `x.y.0` release candidate:
 

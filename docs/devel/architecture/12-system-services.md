@@ -58,6 +58,7 @@ flowchart LR
 | [`include/led/led_controller.h`](../../../include/led/led_controller.h) | LedController + all five backend adapters |
 | [`include/led/led_auto_state.h`](../../../include/led/led_auto_state.h) | LedAutoState: state-key computation and action mapping |
 | [`include/memory_monitor.h`](../../../include/memory_monitor.h) | MemoryMonitor: pressure levels, tier-aware thresholds, responders |
+| [`include/cold_code_releaser.h`](../../../include/cold_code_releaser.h) | ColdCodeReleaser: pages unused program code out while the printer and the screen are idle |
 | [`include/performance_state.h`](../../../include/performance_state.h) / [`src/diagnostics/moonraker_performance_source.cpp`](../../../src/diagnostics/moonraker_performance_source.cpp) | PerformanceState and its Moonraker source: host and MCU readings, the demand-polled gcodes disk free |
 | [`include/post_op_cooldown_manager.h`](../../../include/post_op_cooldown_manager.h) | PostOpCooldownManager: the whole design in ~75 documented lines |
 | [`src/print/print_history_manager.cpp`](../../../src/print/print_history_manager.cpp) | PrintHistoryManager: shared cache, Moonraker subscription |

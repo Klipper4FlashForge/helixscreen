@@ -340,6 +340,8 @@ MemoryStats MemoryMonitor::get_current_stats() {
             sscanf(line.c_str(), "VmSize: %zu", &stats.vm_size_kb);
         } else if (line.compare(0, 6, "VmRSS:") == 0) {
             sscanf(line.c_str(), "VmRSS: %zu", &stats.vm_rss_kb);
+        } else if (line.compare(0, 8, "RssFile:") == 0) {
+            sscanf(line.c_str(), "RssFile: %zu", &stats.rss_file_kb);
         } else if (line.compare(0, 7, "VmData:") == 0) {
             sscanf(line.c_str(), "VmData: %zu", &stats.vm_data_kb);
         } else if (line.compare(0, 7, "VmSwap:") == 0) {

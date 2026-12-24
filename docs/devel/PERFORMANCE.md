@@ -462,6 +462,31 @@ Z-Mod, 800x480. Idle on Home, no print. For each row: stop the UI, drop the page
 - The GrumpyScreen release is a legacy-NaN binary that the stock kernel refuses. The run used
   a copy with the NaN2008 bit set in its ELF header, code unchanged.
 
+## Dropping unused code while idle
+
+`ColdCodeReleaser` pages out the binary's code after startup and after long idle periods
+(conditions and kill switch: `HELIX_COLD_CODE_RELEASE` in
+[ENVIRONMENT_VARIABLES.md](ENVIRONMENT_VARIABLES.md)). Measured 2026-12-24 on an x86_64 VM,
+kernel 6.18, mock printer idle on Home, from a preloaded test library that ran the calls 40 s
+after start. No printer board has been measured.
+
+| 30 s after the call | `VmRSS` | `RssFile` | Major faults | Read from disk |
+|---|---:|---:|---:|---:|
+| No call | 62.7 MB | 45.0 MB | 0 | 0 |
+| `MADV_PAGEOUT` only | 40.8 MB | 23.2 MB | 300 | 22 MB |
+| `MADV_RANDOM` + `MADV_PAGEOUT` (what ships) | 39.3 MB | 21.7 MB | 526 | 18 MB |
+| The same, binary on a disk with readahead 0 | 31.6 MB | 14.1 MB | 1,084 | 4 MB |
+
+- **The last row stands in for kernels before 6.17.** Those skip readahead for every
+  `MADV_RANDOM` mapping. From 6.17 executable mappings are read ahead regardless
+  (`do_sync_mmap_readahead`), so the code segment comes back in 128 kB pieces.
+- **`MADV_COLD` does not help:** it left `RssFile` unchanged on a 40 MB test mapping. It also
+  arrived in the same kernel as `MADV_PAGEOUT` (5.4), so it is no fallback either.
+- **What stays:** libraries other processes also map (libc, libstdc++), and on a non-root
+  install any file the app's user neither owns nor can write.
+- **Cost:** the call took 6-9 ms on that VM. The next use of a screen faults its code in again;
+  panel switches took 3-17 ms with and without the call there, on a disk far faster than eMMC.
+
 ## Memory, from telemetry
 
 `memory_snapshot` events with more than 10 minutes of uptime, 2026-10-01 to 2026-11-06.

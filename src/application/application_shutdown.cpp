@@ -12,6 +12,7 @@
 #include "ui_volume_hud.h"
 
 #include "application.h"
+#include "cold_code_releaser.h"
 #include "core/http_executor.h"
 #include "display_manager.h"
 #include "memory_monitor.h"
@@ -71,6 +72,7 @@ void Application::shutdown() {
     // Nothing can show a message any more: each spool change still on its way goes in the log.
     helix::ui::SpoolSaveQueue::instance().abandon_all();
 
+    helix::ColdCodeReleaser::instance().stop();
     helix::MemoryMonitor::instance().stop();
 
     spdlog::info("[Application] Shutting down...");
