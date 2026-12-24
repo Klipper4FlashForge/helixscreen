@@ -1270,7 +1270,7 @@ $(CATCH2_OBJ): $(TEST_DIR)/catch_amalgamated.cpp $(FLAGS_STAMP)
 $(UI_TEST_UTILS_OBJ): $(TEST_DIR)/ui_test_utils.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(CYAN)[UI-TEST]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Compile LVGL test fixture (shared base class for UI tests)
@@ -1278,7 +1278,7 @@ $(UI_TEST_UTILS_OBJ): $(TEST_DIR)/ui_test_utils.cpp $(LIBHV_LIB) $(LIBHV_JSON_HE
 $(LVGL_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(CYAN)[LVGL-FIXTURE]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Compile HelixScreen test fixture (base class that resets process singletons)
@@ -1286,7 +1286,7 @@ $(LVGL_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_test_fixture.cpp $(LIBHV_LIB) $(LIBHV
 $(HELIX_TEST_FIXTURE_OBJ): $(TEST_DIR)/helix_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(CYAN)[HELIX-FIXTURE]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Compile test fixtures (reusable fixtures with mock initialization helpers)
@@ -1294,7 +1294,7 @@ $(HELIX_TEST_FIXTURE_OBJ): $(TEST_DIR)/helix_test_fixture.cpp $(LIBHV_LIB) $(LIB
 $(TEST_FIXTURES_OBJ): $(TEST_DIR)/test_fixtures.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(CYAN)[TEST-FIXTURE]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Compile LVGL UI test fixture (full UI integration test fixture)
@@ -1303,7 +1303,7 @@ $(TEST_FIXTURES_OBJ): $(TEST_DIR)/test_fixtures.cpp $(LIBHV_LIB) $(LIBHV_JSON_HE
 $(LVGL_UI_TEST_FIXTURE_OBJ): $(TEST_DIR)/lvgl_ui_test_fixture.cpp $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(CYAN)[UI-FIXTURE]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Warnings promoted to errors for TEST code only.
@@ -1326,7 +1326,7 @@ TEST_WARN_FLAGS := -Werror=type-limits
 $(OBJ_DIR)/tests/%.o: $(TEST_UNIT_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(BLUE)[TEST]$(RESET) $<"
-	$(Q)$(call TEST_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_COMPILE),$<,$@)
 
 # Compile application subdirectory test sources
@@ -1334,7 +1334,7 @@ $(OBJ_DIR)/tests/%.o: $(TEST_UNIT_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON
 $(OBJ_DIR)/tests/application/%.o: $(TEST_UNIT_DIR)/application/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(BLUE)[TEST-APP]$(RESET) $<"
-	$(Q)$(call TEST_APP_COMPILE,$(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_APP_COMPILE,$(PCH_USE) $(TEST_WARN_FLAGS) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_APP_COMPILE),$<,$@)
 
 # Compile libhv dns_resolv.c for test_dns_resolver
@@ -1358,7 +1358,7 @@ $(OBJ_DIR)/tests/lv_evdev_under_test.o: $(LVGL_DIR)/src/drivers/evdev/lv_evdev.c
 $(OBJ_DIR)/tests/mocks/%.o: $(TEST_MOCK_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(PATCHES_STAMP) $(ABI_STAMP) $(FLAGS_STAMP) | $(PATCH_MARKER_STAMP)
 	$(Q)mkdir -p $(dir $@)
 	$(ECHO) "$(YELLOW)[MOCK]$(RESET) $<"
-	$(Q)$(call TEST_MOCK_COMPILE,$(DEPFLAGS)) -c $< -o $@
+	$(Q)$(call TEST_MOCK_COMPILE,$(PCH_USE) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile)
 	$(call emit-compile-command,$(call TEST_MOCK_COMPILE),$<,$@)
 
 # Sanitizer Targets (Memory Safety Testing)

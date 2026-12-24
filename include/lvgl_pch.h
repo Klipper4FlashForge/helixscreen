@@ -3,8 +3,9 @@
 //
 // Forced include for LVGL and common includes
 // The build passes `-include include/lvgl_pch.h` to every app and test C++
-// source, so everything here is visible without an #include. It is not
-// precompiled: each TU parses it, so keep it to headers that are:
+// source, so everything here is visible without an #include. Only a native clang
+// build precompiles it (include/native_pch.h, mk/pch.mk); elsewhere each TU parses
+// it, so keep it to headers that are:
 // 1. Used frequently across many translation units
 // 2. Rarely change (external libraries, stable APIs)
 // 3. Heavy to parse (LVGL, STL containers)
