@@ -18,6 +18,7 @@
 #include "bench_pin_kdf_cmd.h"
 #include "core/data_root_resolver.h"
 #include "helix_version.h"
+#include "memory_utils.h"
 #include "probe_egl_cmd.h"
 #include "system/crash_handler.h"
 #ifdef HELIX_ENABLE_REMOTE_CONTROL
@@ -123,6 +124,9 @@ static void terminate_handler() {
 }
 
 int main(int argc, char** argv) {
+    // Before any thread exists: a second malloc arena is never given back.
+    helix::configure_allocator();
+
 #ifdef HELIX_ENABLE_REMOTE_CONTROL
     // Client subcommands dispatch before any app/display init: `helix-screen ctl
     // <cmd>` and `helix-screen repl` run the folded helixctl client and exit.

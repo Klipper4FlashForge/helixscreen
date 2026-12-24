@@ -171,6 +171,20 @@ struct HeapReadGate {
 HeapReadReason heap_read_due(HeapReadGate& gate, size_t rss_kb, uint32_t now_ms,
                              size_t threshold_bytes = kHeapTrimFreeThresholdBytes);
 
+/// Blocks at or above this get their own mapping, which free() hands straight
+/// back to the OS. Setting it also stops glibc raising the threshold (to 32 MB)
+/// after the first large free, which strands image and JSON buffers in the heap.
+inline constexpr int kMallocMmapThresholdBytes = 128 * 1024;
+
+/**
+ * @brief Set the glibc malloc policy for a small resident heap.
+ *
+ * One arena, a fixed mmap threshold and a low top-of-heap trim threshold. Call
+ * first in main(), before any thread exists. A MALLOC_* variable or
+ * GLIBC_TUNABLES already in the environment wins. No-op without glibc.
+ */
+void configure_allocator();
+
 /**
  * @brief Return the allocator's free pages to the OS (glibc malloc_trim(0)).
  *

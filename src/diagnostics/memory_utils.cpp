@@ -710,6 +710,19 @@ HeapReadReason heap_read_due(HeapReadGate& gate, size_t rss_kb, uint32_t now_ms,
     return rose ? HeapReadReason::kRssRose : HeapReadReason::kBackstop;
 }
 
+void configure_allocator() {
+#if HELIX_HAS_MALLOC_TRIM
+    if (std::getenv("GLIBC_TUNABLES"))
+        return;
+    if (!std::getenv("MALLOC_ARENA_MAX"))
+        mallopt(M_ARENA_MAX, 1);
+    if (!std::getenv("MALLOC_MMAP_THRESHOLD_"))
+        mallopt(M_MMAP_THRESHOLD, kMallocMmapThresholdBytes);
+    if (!std::getenv("MALLOC_TRIM_THRESHOLD_"))
+        mallopt(M_TRIM_THRESHOLD, kMallocMmapThresholdBytes);
+#endif
+}
+
 bool release_free_heap(const char* reason) {
 #if HELIX_HAS_MALLOC_TRIM
     int64_t rss_before = 0, rss_after = 0, hwm = 0;
