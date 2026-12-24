@@ -543,18 +543,21 @@ void AmsState::reset_backend_subjects() {
 
     // Per-unit environment and its indicator.
     for (int i = 0; i < kMaxUnits; ++i) {
-        lv_subject_set_int(&unit_temp_[i], 0);
-        lv_subject_set_int(&unit_humidity_[i], 0);
-        lv_subject_set_int(&unit_absent_[i], 0);
-        lv_subject_set_int(&unit_disconnected_[i], 0);
-        lv_subject_set_int(&unit_logo_color_[i], 0);
-        lv_subject_set_string(&env_ind_temp_text_[i], "");
-        lv_subject_set_string(&env_ind_humidity_text_[i], "");
-        lv_subject_set_int(&env_ind_humidity_status_[i], 0);
-        lv_subject_set_int(&env_ind_humidity_visible_[i], 0);
-        lv_subject_set_int(&env_ind_visible_[i], 0);
-        lv_subject_set_int(&env_ind_drying_active_[i], 0);
-        lv_subject_set_string(&env_ind_drying_text_[i], "");
+        if (!unit_blocks_[i])
+            continue;
+        UnitSubjects& u = *unit_blocks_[i];
+        lv_subject_set_int(&u.temp, 0);
+        lv_subject_set_int(&u.humidity, 0);
+        lv_subject_set_int(&u.absent, 0);
+        lv_subject_set_int(&u.disconnected, 0);
+        lv_subject_set_int(&u.logo_color, 0);
+        lv_subject_set_string(&u.env_temp_text, "");
+        lv_subject_set_string(&u.env_humidity_text, "");
+        lv_subject_set_int(&u.env_humidity_status, 0);
+        lv_subject_set_int(&u.env_humidity_visible, 0);
+        lv_subject_set_int(&u.env_visible, 0);
+        lv_subject_set_int(&u.env_drying_active, 0);
+        lv_subject_set_string(&u.env_drying_text, "");
     }
     mirror_detail_env_subjects(nullptr, nullptr);
 
@@ -1450,27 +1453,31 @@ void AmsState::sync_unit_environment(AmsBackend* backend, const AmsSystemInfo& i
     for (const auto& unit : info.units) {
         int idx = unit.unit_index;
         if (idx >= 0 && idx < kMaxUnits) {
-            lv_subject_set_int(&unit_absent_[idx], unit.absent ? 1 : 0);
-            set_int_if_changed(&unit_logo_color_[idx], get_unit_logo(unit, info).color ? 1 : 0);
-            lv_subject_set_int(&unit_disconnected_[idx], (!unit.absent && !unit.connected) ? 1 : 0);
+            UnitSubjects& u = unit_subjects(idx);
+            lv_subject_set_int(&u.absent, unit.absent ? 1 : 0);
+            set_int_if_changed(&u.logo_color, get_unit_logo(unit, info).color ? 1 : 0);
+            lv_subject_set_int(&u.disconnected, (!unit.absent && !unit.connected) ? 1 : 0);
             if (unit.environment.has_value()) {
                 int temp_tenths = static_cast<int>(unit.environment->temperature_c * 10.0f);
                 int humidity = static_cast<int>(unit.environment->humidity_pct);
-                lv_subject_set_int(&unit_temp_[idx], temp_tenths);
-                lv_subject_set_int(&unit_humidity_[idx], humidity);
+                lv_subject_set_int(&u.temp, temp_tenths);
+                lv_subject_set_int(&u.humidity, humidity);
             } else {
-                lv_subject_set_int(&unit_temp_[idx], 0);
-                lv_subject_set_int(&unit_humidity_[idx], 0);
+                lv_subject_set_int(&u.temp, 0);
+                lv_subject_set_int(&u.humidity, 0);
             }
         }
     }
 
     for (int i = static_cast<int>(info.units.size()); i < kMaxUnits; ++i) {
-        lv_subject_set_int(&unit_temp_[i], 0);
-        lv_subject_set_int(&unit_humidity_[i], 0);
-        lv_subject_set_int(&unit_absent_[i], 0);
-        lv_subject_set_int(&unit_disconnected_[i], 0);
-        set_int_if_changed(&unit_logo_color_[i], 0);
+        if (!unit_blocks_[i])
+            continue;
+        UnitSubjects& u = *unit_blocks_[i];
+        lv_subject_set_int(&u.temp, 0);
+        lv_subject_set_int(&u.humidity, 0);
+        lv_subject_set_int(&u.absent, 0);
+        lv_subject_set_int(&u.disconnected, 0);
+        set_int_if_changed(&u.logo_color, 0);
     }
     publish_viewed_unit_disconnected(&info);
 
@@ -1499,9 +1506,12 @@ void AmsState::sync_unit_environment(AmsBackend* backend, const AmsSystemInfo& i
     }
 
     for (int i = static_cast<int>(info.units.size()); i < kMaxUnits; ++i) {
-        lv_subject_set_int(&env_ind_visible_[i], 0);
-        lv_subject_set_int(&env_ind_humidity_visible_[i], 0);
-        lv_subject_set_int(&env_ind_drying_active_[i], 0);
+        if (!unit_blocks_[i])
+            continue;
+        UnitSubjects& u = *unit_blocks_[i];
+        lv_subject_set_int(&u.env_visible, 0);
+        lv_subject_set_int(&u.env_humidity_visible, 0);
+        lv_subject_set_int(&u.env_drying_active, 0);
     }
 
     mirror_detail_env_subjects(backend, &info);
@@ -1579,15 +1589,16 @@ void set_string_if_changed(lv_subject_t* subject, const std::string& value) {
 } // namespace
 
 void AmsState::publish_unit_env_indicator(int idx, const UnitEnvIndicator& e) {
-    set_string_if_changed(&env_ind_temp_text_[idx], e.temp_text);
-    set_string_if_changed(&env_ind_humidity_text_[idx], e.humidity_text);
-    lv_subject_set_int(&env_ind_humidity_[idx], e.humidity_x10);
-    lv_subject_set_int(&env_ind_humidity_status_[idx], e.humidity_status);
-    lv_subject_set_int(&env_ind_humidity_visible_[idx], e.humidity_visible ? 1 : 0);
-    lv_subject_set_int(&env_ind_visible_[idx], e.visible ? 1 : 0);
-    lv_subject_set_int(&env_ind_drying_active_[idx], e.drying_active ? 1 : 0);
+    UnitSubjects& u = unit_subjects(idx);
+    set_string_if_changed(&u.env_temp_text, e.temp_text);
+    set_string_if_changed(&u.env_humidity_text, e.humidity_text);
+    lv_subject_set_int(&u.env_humidity, e.humidity_x10);
+    lv_subject_set_int(&u.env_humidity_status, e.humidity_status);
+    lv_subject_set_int(&u.env_humidity_visible, e.humidity_visible ? 1 : 0);
+    lv_subject_set_int(&u.env_visible, e.visible ? 1 : 0);
+    lv_subject_set_int(&u.env_drying_active, e.drying_active ? 1 : 0);
     if (e.drying_active)
-        set_string_if_changed(&env_ind_drying_text_[idx], e.drying_text);
+        set_string_if_changed(&u.env_drying_text, e.drying_text);
 }
 
 void AmsState::warn_if_slots_exceed_subjects(int total_slots) {
@@ -1603,61 +1614,64 @@ void AmsState::warn_if_slots_exceed_subjects(int total_slots) {
 bool AmsState::clear_unused_slot_subjects(int total_slots) {
     bool any_slot_changed = false;
     for (int i = total_slots; i < kMaxSlots; ++i) {
+        if (!slot_blocks_[i])
+            continue;
+        SlotSubjects& s = *slot_blocks_[i];
         int default_color = static_cast<int>(kAmsDefaultSlotColor);
-        if (lv_subject_get_int(&slot_colors_[i]) != default_color) {
-            lv_subject_set_int(&slot_colors_[i], default_color);
+        if (lv_subject_get_int(&s.color) != default_color) {
+            lv_subject_set_int(&s.color, default_color);
             any_slot_changed = true;
         }
-        if (lv_subject_get_int(&slot_paints_[i]) != 0) {
-            lv_subject_set_int(&slot_paints_[i], 0);
+        if (lv_subject_get_int(&s.paint) != 0) {
+            lv_subject_set_int(&s.paint, 0);
             any_slot_changed = true;
         }
         int default_status = static_cast<int>(SlotStatus::UNKNOWN);
-        if (lv_subject_get_int(&slot_statuses_[i]) != default_status) {
-            lv_subject_set_int(&slot_statuses_[i], default_status);
+        if (lv_subject_get_int(&s.status) != default_status) {
+            lv_subject_set_int(&s.status, default_status);
             any_slot_changed = true;
         }
         int default_lane_state = static_cast<int>(helix::ui::LaneState::Empty);
-        if (lv_subject_get_int(&slot_lane_states_[i]) != default_lane_state) {
-            lv_subject_set_int(&slot_lane_states_[i], default_lane_state);
+        if (lv_subject_get_int(&s.lane_state) != default_lane_state) {
+            lv_subject_set_int(&s.lane_state, default_lane_state);
             any_slot_changed = true;
         }
-        if (lv_subject_get_int(&slot_has_error_[i]) != 0) {
-            lv_subject_set_int(&slot_has_error_[i], 0);
+        if (lv_subject_get_int(&s.has_error) != 0) {
+            lv_subject_set_int(&s.has_error, 0);
             any_slot_changed = true;
         }
         int default_severity = static_cast<int>(SlotError::Severity::INFO);
-        if (lv_subject_get_int(&slot_error_severity_[i]) != default_severity) {
-            lv_subject_set_int(&slot_error_severity_[i], default_severity);
+        if (lv_subject_get_int(&s.error_severity) != default_severity) {
+            lv_subject_set_int(&s.error_severity, default_severity);
             any_slot_changed = true;
         }
-        if (strcmp(lv_subject_get_string(&slot_remaining_[i]), "") != 0) {
-            lv_subject_set_string(&slot_remaining_[i], "");
+        if (strcmp(lv_subject_get_string(&s.remaining), "") != 0) {
+            lv_subject_set_string(&s.remaining, "");
         }
         const int idle = static_cast<int>(helix::printer::ZoneDryingState::Idle);
-        if (lv_subject_get_int(&slot_drying_[i]) != idle) {
-            lv_subject_set_int(&slot_drying_[i], idle);
+        if (lv_subject_get_int(&s.drying) != idle) {
+            lv_subject_set_int(&s.drying, idle);
         }
         // Clear material for unused slots — bump so the label clears (#1065)
-        if (strcmp(lv_subject_get_string(&slot_materials_[i]), "") != 0) {
-            lv_subject_set_string(&slot_materials_[i], "");
+        if (strcmp(lv_subject_get_string(&s.material), "") != 0) {
+            lv_subject_set_string(&s.material, "");
             any_slot_changed = true;
         }
-        if (strcmp(lv_subject_get_string(&slot_names_[i]), "") != 0) {
-            lv_subject_set_string(&slot_names_[i], "");
+        if (strcmp(lv_subject_get_string(&s.name), "") != 0) {
+            lv_subject_set_string(&s.name, "");
             any_slot_changed = true;
         }
         // Reset per-slot LIVE state subjects for unused slots
-        if (lv_subject_get_int(&slot_segments_[i]) != static_cast<int>(PathSegment::NONE)) {
-            lv_subject_set_int(&slot_segments_[i], static_cast<int>(PathSegment::NONE));
+        if (lv_subject_get_int(&s.segment) != static_cast<int>(PathSegment::NONE)) {
+            lv_subject_set_int(&s.segment, static_cast<int>(PathSegment::NONE));
             any_slot_changed = true;
         }
-        if (lv_subject_get_int(&slot_toolhead_present_[i]) != 0) {
-            lv_subject_set_int(&slot_toolhead_present_[i], 0);
+        if (lv_subject_get_int(&s.toolhead_present) != 0) {
+            lv_subject_set_int(&s.toolhead_present, 0);
             any_slot_changed = true;
         }
-        if (lv_subject_get_int(&slot_active_loaded_[i]) != 0) {
-            lv_subject_set_int(&slot_active_loaded_[i], 0);
+        if (lv_subject_get_int(&s.active_loaded) != 0) {
+            lv_subject_set_int(&s.active_loaded, 0);
             any_slot_changed = true;
         }
     }
@@ -1684,7 +1698,7 @@ void AmsState::refresh_slot_names() {
         const AmsSystemInfo info = backend->get_system_info();
         for (int i = 0; i < std::min(info.total_slots, kMaxSlots); ++i) {
             const SlotInfo* slot = info.get_slot_global(i);
-            if (slot && write_slot_name(&slot_names_[i], sizeof(slot_names_buf_[i]), *slot)) {
+            if (slot && write_slot_name(&slot_subjects(i).name, kSlotNameBufSize, *slot)) {
                 changed = true;
             }
         }
@@ -1698,24 +1712,25 @@ bool AmsState::write_slot_subjects(AmsBackend& backend, int slot_index, const Sl
     if (slot_index < 0 || slot_index >= kMaxSlots) {
         return false;
     }
+    SlotSubjects& s = slot_subjects(slot_index);
     bool changed = false;
 
     int new_color = static_cast<int>(slot.color_rgb);
-    if (lv_subject_get_int(&slot_colors_[slot_index]) != new_color) {
-        lv_subject_set_int(&slot_colors_[slot_index], new_color);
+    if (lv_subject_get_int(&s.color) != new_color) {
+        lv_subject_set_int(&s.color, new_color);
         changed = true;
     }
     int new_status = static_cast<int>(slot.status);
-    if (lv_subject_get_int(&slot_statuses_[slot_index]) != new_status) {
-        lv_subject_set_int(&slot_statuses_[slot_index], new_status);
+    if (lv_subject_get_int(&s.status) != new_status) {
+        lv_subject_set_int(&s.status, new_status);
         changed = true;
     }
 
     // Lane presentation classification (Present, Ghosted, Empty): the input
     // every lane rendering surface binds to.
     int new_lane_state = static_cast<int>(helix::ui::classify_lane(slot));
-    if (lv_subject_get_int(&slot_lane_states_[slot_index]) != new_lane_state) {
-        lv_subject_set_int(&slot_lane_states_[slot_index], new_lane_state);
+    if (lv_subject_get_int(&s.lane_state) != new_lane_state) {
+        lv_subject_set_int(&s.lane_state, new_lane_state);
         changed = true;
     }
 
@@ -1723,54 +1738,54 @@ bool AmsState::write_slot_subjects(AmsBackend& backend, int slot_index, const Sl
     bool new_has_error = false;
     int new_severity = static_cast<int>(SlotError::Severity::INFO);
     slot_error_state(slot, new_has_error, new_severity);
-    if (lv_subject_get_int(&slot_has_error_[slot_index]) != (new_has_error ? 1 : 0)) {
-        lv_subject_set_int(&slot_has_error_[slot_index], new_has_error ? 1 : 0);
+    if (lv_subject_get_int(&s.has_error) != (new_has_error ? 1 : 0)) {
+        lv_subject_set_int(&s.has_error, new_has_error ? 1 : 0);
         changed = true;
     }
-    if (lv_subject_get_int(&slot_error_severity_[slot_index]) != new_severity) {
-        lv_subject_set_int(&slot_error_severity_[slot_index], new_severity);
+    if (lv_subject_get_int(&s.error_severity) != new_severity) {
+        lv_subject_set_int(&s.error_severity, new_severity);
         changed = true;
     }
 
     // Fill percent in the canonical display_fill_pct() encoding. The ams_slot
     // widget observes this, so spool fill renders from state on every panel.
     int new_fill = slot.display_fill_pct();
-    if (lv_subject_get_int(&slot_fills_[slot_index]) != new_fill) {
-        lv_subject_set_int(&slot_fills_[slot_index], new_fill);
+    if (lv_subject_get_int(&s.fill) != new_fill) {
+        lv_subject_set_int(&s.fill, new_fill);
         changed = true;
     }
 
     // Multi-colour list and finish: a swatch beside the colour repaints on it.
     const int new_paint = slot.paint_key();
-    if (lv_subject_get_int(&slot_paints_[slot_index]) != new_paint) {
-        lv_subject_set_int(&slot_paints_[slot_index], new_paint);
+    if (lv_subject_get_int(&s.paint) != new_paint) {
+        lv_subject_set_int(&s.paint, new_paint);
         changed = true;
     }
 
     // Measured remaining length, "" when the backend publishes none. The slot
     // shows it under its material; weight has its own surfaces.
     std::string remaining = slot.remaining_length_display();
-    if (strcmp(lv_subject_get_string(&slot_remaining_[slot_index]), remaining.c_str()) != 0) {
-        lv_subject_set_string(&slot_remaining_[slot_index], remaining.c_str());
+    if (strcmp(lv_subject_get_string(&s.remaining), remaining.c_str()) != 0) {
+        lv_subject_set_string(&s.remaining, remaining.c_str());
     }
 
     // The lane's part in a drying cycle, for the drying badge on its slot.
     const int new_drying = static_cast<int>(slot.drying_state);
-    if (lv_subject_get_int(&slot_drying_[slot_index]) != new_drying) {
-        lv_subject_set_int(&slot_drying_[slot_index], new_drying);
+    if (lv_subject_get_int(&s.drying) != new_drying) {
+        lv_subject_set_int(&s.drying, new_drying);
     }
 
     // Material type. The ams_slot widget binds this subject directly (its
     // material observer repaints the label), but container-level consumers
     // re-read material through refresh_slots() keyed on slots_version, so a
     // material delta still bumps the version (#1065).
-    if (strcmp(lv_subject_get_string(&slot_materials_[slot_index]), slot.material.c_str()) != 0) {
-        lv_subject_set_string(&slot_materials_[slot_index], slot.material.c_str());
+    if (strcmp(lv_subject_get_string(&s.material), slot.material.c_str()) != 0) {
+        lv_subject_set_string(&s.material, slot.material.c_str());
         changed = true;
     }
     // The name the card shows above the material. A different spool of the
     // same material changes only this.
-    if (write_slot_name(&slot_names_[slot_index], sizeof(slot_names_buf_[slot_index]), slot)) {
+    if (write_slot_name(&s.name, kSlotNameBufSize, slot)) {
         changed = true;
     }
 
@@ -1778,18 +1793,18 @@ bool AmsState::write_slot_subjects(AmsBackend& backend, int slot_index, const Sl
     // from the backend accessors so the panel observes real-time sensor changes
     // (path redraw and active-lane highlight).
     int new_segment = static_cast<int>(backend.get_slot_filament_segment(slot_index));
-    if (lv_subject_get_int(&slot_segments_[slot_index]) != new_segment) {
-        lv_subject_set_int(&slot_segments_[slot_index], new_segment);
+    if (lv_subject_get_int(&s.segment) != new_segment) {
+        lv_subject_set_int(&s.segment, new_segment);
         changed = true;
     }
     int new_toolhead = backend.slot_has_filament_at_toolhead(slot_index) ? 1 : 0;
-    if (lv_subject_get_int(&slot_toolhead_present_[slot_index]) != new_toolhead) {
-        lv_subject_set_int(&slot_toolhead_present_[slot_index], new_toolhead);
+    if (lv_subject_get_int(&s.toolhead_present) != new_toolhead) {
+        lv_subject_set_int(&s.toolhead_present, new_toolhead);
         changed = true;
     }
     int new_active = backend.slot_is_actively_loaded(slot_index) ? 1 : 0;
-    if (lv_subject_get_int(&slot_active_loaded_[slot_index]) != new_active) {
-        lv_subject_set_int(&slot_active_loaded_[slot_index], new_active);
+    if (lv_subject_get_int(&s.active_loaded) != new_active) {
+        lv_subject_set_int(&s.active_loaded, new_active);
         changed = true;
     }
 

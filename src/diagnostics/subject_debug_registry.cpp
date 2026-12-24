@@ -42,8 +42,10 @@ void SubjectDebugRegistry::register_subject(lv_subject_t* subject, std::string_v
     }
     helix::SubjectName interned(name);
     std::lock_guard<std::mutex> lock(mutex_);
-    subjects_[subject] = SubjectDebugInfo{interned, type, file != nullptr ? file : "", line};
-    name_to_subject_[std::move(interned)] = subject;
+    SubjectDebugInfo& info = subjects_[subject];
+    forget_reverse(info.name, subject);
+    info = SubjectDebugInfo{std::move(interned), file != nullptr ? file : "", type, line};
+    info.name.set_debug_subject(subject);
 }
 
 void SubjectDebugRegistry::unregister_subject(lv_subject_t* subject) {
@@ -61,15 +63,14 @@ void SubjectDebugRegistry::unregister_subject(lv_subject_t* subject) {
     if (it == subjects_.end()) {
         return;
     }
-    // Drop the reverse mapping only when it still points at THIS subject. A newer
-    // instance may already have re-registered the same name at a different address
-    // (panels are destroyed and rebuilt); erasing blindly would strip the live
-    // entry and leave lookup_by_name() answering for a subject that is going away.
-    auto name_it = name_to_subject_.find(it->second.name);
-    if (name_it != name_to_subject_.end() && name_it->second == subject) {
-        name_to_subject_.erase(name_it);
-    }
+    forget_reverse(it->second.name, subject);
     subjects_.erase(it);
+}
+
+void SubjectDebugRegistry::forget_reverse(const helix::SubjectName& name, lv_subject_t* subject) {
+    if (name.debug_subject() == subject) {
+        name.set_debug_subject(nullptr);
+    }
 }
 
 const SubjectDebugInfo* SubjectDebugRegistry::lookup(lv_subject_t* subject) {
@@ -125,11 +126,7 @@ lv_subject_t* SubjectDebugRegistry::lookup_by_name(std::string_view name) {
         return nullptr;
     }
     std::lock_guard<std::mutex> lock(mutex_);
-    auto it = name_to_subject_.find(key);
-    if (it == name_to_subject_.end()) {
-        return nullptr;
-    }
-    return it->second;
+    return static_cast<lv_subject_t*>(key.debug_subject());
 }
 
 std::vector<std::pair<std::string, SubjectDebugInfo>> SubjectDebugRegistry::list_all() {
@@ -144,8 +141,10 @@ std::vector<std::pair<std::string, SubjectDebugInfo>> SubjectDebugRegistry::list
 
 void SubjectDebugRegistry::clear() {
     std::lock_guard<std::mutex> lock(mutex_);
+    for (const auto& [subject, info] : subjects_) {
+        forget_reverse(info.name, subject);
+    }
     subjects_.clear();
-    name_to_subject_.clear();
 }
 
 namespace helix {

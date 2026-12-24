@@ -45,6 +45,7 @@ bool s_pinned = false;
 // The controller is built after the widget subjects are, so its observers attach on the
 // first refresh that finds it.
 bool s_bed_watched = false;
+uint32_t s_watched_units = 0; ///< AmsState::units_with_subjects() at the last attach
 
 bool subject_ready(const lv_subject_t* subject) {
     return helix::subject_is_live(subject);
@@ -134,10 +135,13 @@ void attach_sources() {
     }
 
     auto& ams = AmsState::instance();
+    s_watched_units = ams.units_with_subjects();
     if (ams.are_subjects_initialized()) {
         const SubjectLifetime ams_life = ams.get_subjects_lifetime();
         watch(ams.get_units_dryer_version_subject(), ams_life);
         for (int i = 0; i < AmsState::kMaxUnits; ++i) {
+            if (!(s_watched_units & (1u << i)))
+                continue;
             watch(ams.get_unit_humidity_subject(i), ams_life);
             watch(ams.get_env_ind_visible_subject(i), ams_life);
             watch(ams.get_env_ind_drying_active_subject(i), ams_life);
@@ -222,6 +226,7 @@ void init_subjects() {
             s_summary = {};
             s_chamber_cycle = {};
             s_bed_watched = false;
+            s_watched_units = 0;
             s_refresh_queued = false;
         });
     // A queue that was discarded under a pending request would otherwise block every later one.
@@ -249,7 +254,9 @@ void publish(DryerSummary fresh) {
 void refresh_now() {
     if (!s_subjects.initialized() || s_pinned)
         return;
-    if (!s_bed_watched && get_bed_drying_controller())
+    // A sync that names new units bumps ams_units_dryer_version, which brings us here.
+    if ((!s_bed_watched && get_bed_drying_controller()) ||
+        s_watched_units != AmsState::instance().units_with_subjects())
         attach_sources();
     DryerSummaryInput in = read_sources();
     s_chamber_cycle = next_chamber_cycle(s_chamber_cycle, chamber_reported(), in.chamber.active,

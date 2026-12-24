@@ -74,9 +74,9 @@
  */
 struct SubjectDebugInfo {
     helix::SubjectName name; ///< Human-readable name for the subject (interned)
-    lv_subject_type_t type;  ///< LVGL subject type
     const char* file;        ///< Source file where subject was registered (__FILE__: static
                              ///< storage, so held by pointer); "" when the site passed none
+    lv_subject_type_t type;  ///< LVGL subject type
     int line;                ///< Line number where subject was registered
 };
 
@@ -134,7 +134,7 @@ class SubjectDebugRegistry {
     static std::string type_name(lv_subject_type_t type);
 
     /**
-     * @brief Look up a subject by its registered name
+     * @brief Look up a subject by its registered name (the newest, when several share it)
      * @param name The human-readable name used during registration
      * @return Pointer to the subject, or nullptr if not found
      */
@@ -162,11 +162,15 @@ class SubjectDebugRegistry {
     SubjectDebugRegistry(const SubjectDebugRegistry&) = delete;
     SubjectDebugRegistry& operator=(const SubjectDebugRegistry&) = delete;
 
+    /// Drops the name's reverse entry while it still points at @p subject. A newer instance
+    /// may have registered the same name at a different address (panels are destroyed and
+    /// rebuilt); clearing blindly would strip the live entry.
+    static void forget_reverse(const helix::SubjectName& name, lv_subject_t* subject);
+
     std::unordered_map<lv_subject_t*, SubjectDebugInfo> subjects_;
-    /// Reverse lookup by name. The key is a handle on the same interned node as
-    /// the subjects_ entry's name, so it owns its text and costs no second copy.
-    std::unordered_map<helix::SubjectName, lv_subject_t*, helix::SubjectNameHash> name_to_subject_;
-    mutable std::mutex mutex_; ///< Protects both maps
+    /// Protects subjects_ and the reverse entries, which sit on the interned names
+    /// (SubjectName::debug_subject()).
+    mutable std::mutex mutex_;
 };
 
 namespace helix {

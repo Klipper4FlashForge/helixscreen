@@ -35,14 +35,15 @@ EOF
     insert_after 'INIT_SUBJECT_INT(backend_count, 0, subjects_, register_xml);' \
         '    INIT_SUBJECT_INT(ams_gate_probe, 0, subjects_, register_xml);
     INIT_SUBJECT_INT(ams_gate_quiet, 0, subjects_, false);'
-    # 8-space indent is the mirror's loop; init_subjects() nests it one deeper.
-    sed -i '/^        helix::xml::register_subject_in_current_scope(name_buf, &slot_error_severity_\[i\]);$/d' "$SRC"
+    # 4-space indent is the mirror; init_subjects() publishes it through INIT_SUBJECT_INT.
+    sed -i '/^    helix::xml::register_subject_in_current_scope("ams_page_count", &ams_page_count_);$/d' "$SRC"
     insert_after 'register_subject_in_current_scope("backend_count", &backend_count_);' \
         '    lv_xml_register_subject(nullptr, probe_name.c_str(), &gate_probe_);'
     run python3 "$SCRIPT" --file "$SRC"
     [ "$status" -eq 1 ]
     contains "ams_gate_probe (&ams_gate_probe_) is published by AmsState::init_subjects() but not" "$output"
-    contains "ams_slot_%d_error_severity[kMaxSlots]" "$output"
+    contains "ams_page_count (&ams_page_count_) is published by AmsState::init_subjects() but not" "$output"
+    contains "probe_name.c_str()" "$output"
     contains "cannot reduce registration" "$output"
     lacks "ams_gate_quiet" "$output"
 }

@@ -302,10 +302,6 @@ void ui_panel_belt_tension_register_callbacks() {
     helix::ui::BeltNamesModal::register_callbacks();
     helix::ui::BeltSettleModal::register_callbacks();
 
-    // Initialize subjects BEFORE XML creation
-    auto& panel = get_global_belt_tension_panel();
-    panel.init_subjects();
-
     spdlog::debug("[BeltTension] Registered XML event callbacks");
 }
 

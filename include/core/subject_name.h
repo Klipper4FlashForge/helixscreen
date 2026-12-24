@@ -6,14 +6,13 @@
  * @brief Interned, reference-counted subject names
  *
  * A subject's XML name is held by several bookkeeping structures at once (the
- * SubjectManager that owns it, the XML scope owner list, SubjectDebugRegistry
- * and its reverse index). SubjectName lets them share one heap copy per
- * distinct name: a pointer-sized handle onto a pooled node, freed when the
- * last handle goes, so per-instance names (next_instance_prefix()) do not
- * accumulate.
+ * SubjectManager that owns it, the XML scope owner list and
+ * SubjectDebugRegistry). SubjectName lets them share one heap copy per distinct
+ * name: a pointer-sized handle onto a pooled node, freed when the last handle
+ * goes, so per-instance names (next_instance_prefix()) do not accumulate.
  *
  * Handles compare by identity: two handles to the same text share a node, so
- * handle-to-handle equality and ordering never touch the characters; the
+ * handle-to-handle equality never touches the characters; the
  * std::string_view overloads compare the text itself. Safe on any thread (the
  * pool takes a mutex), and during static destruction (the pool is never
  * destroyed).
@@ -22,7 +21,7 @@
 #pragma once
 
 #include <cstddef>
-#include <functional>
+#include <cstdint>
 #include <string_view>
 
 namespace helix {
@@ -63,10 +62,6 @@ class SubjectName {
     friend bool operator!=(const SubjectName& a, const SubjectName& b) noexcept {
         return a.node_ != b.node_;
     }
-    /// Identity order, for ordered containers; not alphabetical.
-    friend bool operator<(const SubjectName& a, const SubjectName& b) noexcept {
-        return std::less<const Node*>()(a.node_, b.node_);
-    }
     friend bool operator==(const SubjectName& a, std::string_view text) noexcept {
         return a.view() == text;
     }
@@ -74,10 +69,18 @@ class SubjectName {
         return a.view() != text;
     }
 
-    /// Hash of the handle's identity, consistent with operator==.
-    std::size_t identity_hash() const noexcept {
-        return std::hash<const Node*>()(node_);
-    }
+    /// @name Side data on the interned name
+    /// Shared by all its handles, zero until set and gone with the last of them. Each word
+    /// has one user, which would otherwise keep a map keyed by name, and that user's rules
+    /// guard it; the no-name handle reads zero and stores nothing.
+    /// @{
+    /// Head of the owner chain scoped_subject_registry.cpp keeps per name. Main thread only.
+    std::uint32_t owner_head() const noexcept;
+    void set_owner_head(std::uint32_t head) const noexcept;
+    /// The subject SubjectDebugRegistry last registered under the name. Under its mutex only.
+    void* debug_subject() const noexcept;
+    void set_debug_subject(void* subject) const noexcept;
+    /// @}
 
     /// Distinct names currently interned (diagnostics and tests).
     static std::size_t pool_size();
@@ -87,13 +90,6 @@ class SubjectName {
     void release() noexcept;
 
     Node* node_ = nullptr;
-};
-
-/// Hash functor for unordered containers keyed by SubjectName.
-struct SubjectNameHash {
-    std::size_t operator()(const SubjectName& name) const noexcept {
-        return name.identity_hash();
-    }
 };
 
 } // namespace helix

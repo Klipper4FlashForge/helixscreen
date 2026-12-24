@@ -248,6 +248,10 @@ class AmsState {
     /// 0 here; it has its own subject. Past kMaxUnits, the always-0 placeholder.
     [[nodiscard]] static std::string unit_disconnected_subject_name(int unit_index);
 
+    /// Which units have subjects, one bit per unit index. Units get theirs when the first
+    /// sync names them, so an observer of every unit re-attaches when this grows.
+    [[nodiscard]] uint32_t units_with_subjects() const;
+
     /// Name the unit a per-unit view is showing (-1: none), so
     /// `ams_viewed_unit_disconnected` describes it. Works for any unit index,
     /// not only those below kMaxUnits. Main thread only.
@@ -2691,10 +2695,26 @@ class AmsState {
      */
     void create_ace_backend(IMoonrakerAPI* api, helix::IMoonrakerClient* client);
 
-    /// Backend-0 slot subject from @p subjects with @p lifetime set to
-    /// get_subjects_lifetime(); nullptr and an empty token out of range.
+    struct SlotSubjects;
+    struct UnitSubjects;
+
+    /// Backend-0 slot subject @p member, nullptr out of range. The two-argument form
+    /// sets @p lifetime to get_subjects_lifetime(), or empties it out of range.
+    lv_subject_t* slot_subject(int slot_index, helix::Subject SlotSubjects::*member);
     lv_subject_t* slot_subject(int slot_index, SubjectLifetime& lifetime,
-                               helix::Subject (&subjects)[kMaxSlots]);
+                               helix::Subject SlotSubjects::*member);
+    lv_subject_t* unit_subject(int unit_index, helix::Subject UnitSubjects::*member);
+
+    /// The block of an in-range slot or unit, created on first use: nobody pays for the
+    /// slots and units this printer does not have. A block made after init_subjects()
+    /// starts and publishes its subjects at once; once made it stays for the life of
+    /// this object, so its subjects keep their addresses across deinit and re-init.
+    SlotSubjects& slot_subjects(int slot_index);
+    UnitSubjects& unit_subjects(int unit_index);
+    void start_slot_subjects(int slot_index);
+    void start_unit_subjects(int unit_index);
+    /// register_xml_subject_names() for the blocks, from each block's own name list.
+    void republish_block_names();
 
     AmsBackendRegistry registry_;
     uint64_t backend_generation_ = 0; ///< backend_generation()
@@ -3229,38 +3249,96 @@ class AmsState {
     helix::Subject current_translucent_{};
     helix::Subject current_fill_pct_{};
 
-    // Per-slot subjects (color, status, remaining filament)
-    helix::Subject slot_colors_[kMaxSlots]{};
-    helix::Subject slot_statuses_[kMaxSlots]{};
-    helix::Subject slot_remaining_[kMaxSlots]{}; // string: "52m" or "432g" or ""
-    char slot_remaining_buf_[kMaxSlots][16];     // buffers for remaining strings
-    helix::Subject slot_drying_[kMaxSlots]{};    // int: helix::printer::ZoneDryingState
-    helix::Subject
-        slot_materials_[kMaxSlots]{};        // string: "PLA", "PETG", … or "" (last synced type)
-    char slot_materials_buf_[kMaxSlots][24]; // buffers for material strings (holds "PETG-CF" etc.)
-    helix::Subject slot_names_[kMaxSlots]{}; // string: slot card spool name, or ""
-    char slot_names_buf_[kMaxSlots][kSlotNameBufSize];
-    helix::Subject slot_fills_[kMaxSlots]{};  // int: fill percent 0-100, -1 = unknown/no-data
-                                              // (SlotInfo::display_fill_pct encoding)
-    helix::Subject slot_paints_[kMaxSlots]{}; // int: SlotInfo::paint_key()
+    /// One slot's subjects. The live group (segment, toolhead_present, active_loaded) is
+    /// what the panel observes to redraw the path and the active-lane highlight as
+    /// Moonraker sensor data arrives; the same status sync writes all of them.
+    struct SlotSubjects {
+        helix::Subject color{};
+        helix::Subject status{};
+        helix::Subject remaining{};        // string: "52m" or "432g" or ""
+        helix::Subject drying{};           // int: helix::printer::ZoneDryingState
+        helix::Subject material{};         // string: "PLA", "PETG", … or "" (last synced type)
+        helix::Subject name{};             // string: slot card spool name, or ""
+        helix::Subject fill{};             // int: fill percent 0-100, -1 = unknown/no-data
+                                           // (SlotInfo::display_fill_pct encoding)
+        helix::Subject paint{};            // int: SlotInfo::paint_key()
+        helix::Subject segment{};          // int: PathSegment enum value
+        helix::Subject toolhead_present{}; // int: 0/1 per-slot toolhead sensor
+        helix::Subject active_loaded{};    // int: 0/1 firmware seated & loaded
+        helix::Subject lane_state{};       // int: helix::ui::LaneState (classify_lane)
+        helix::Subject has_error{};        // int: 0/1 BLOCKED or carries a SlotError
+        helix::Subject error_severity{};   // int: SlotError::Severity (INFO when none)
+        char remaining_buf[16]{};
+        char material_buf[24]{}; // holds "PETG-CF" etc.
+        char name_buf[kSlotNameBufSize]{};
 
-    // Per-slot LIVE state subjects — the panel observes these to redraw the path
-    // and active-lane highlight in real time as Moonraker sensor data arrives.
-    // Updated alongside slot_colors_/slot_statuses_ in the status-sync path.
-    helix::Subject slot_segments_[kMaxSlots]{};         // int: PathSegment enum value
-    helix::Subject slot_toolhead_present_[kMaxSlots]{}; // int: 0/1 per-slot toolhead sensor
-    helix::Subject slot_active_loaded_[kMaxSlots]{};    // int: 0/1 firmware seated & loaded
-    helix::Subject slot_lane_states_[kMaxSlots]{};      // int: helix::ui::LaneState (classify_lane)
-    helix::Subject slot_has_error_[kMaxSlots]{};        // int: 0/1 BLOCKED or carries a SlotError
-    helix::Subject slot_error_severity_[kMaxSlots]{};   // int: SlotError::Severity (INFO when none)
+        /// The one list of XML names, "<family>_<slot>_<field>": first init and the
+        /// re-entry both publish from it. `paint` is C++ only.
+        template <typename Fn> void each_name(Fn&& fn) {
+            fn("ams_slot", "color", color);
+            fn("ams_slot", "status", status);
+            fn("ams_slot", "remaining", remaining);
+            fn("ams_slot", "drying", drying);
+            fn("ams_slot", "material", material);
+            fn("ams_slot", "name", name);
+            fn("ams_slot", "fill", fill);
+            fn("ams_slot", "segment", segment);
+            fn("ams_slot", "toolhead_present", toolhead_present);
+            fn("ams_slot", "active_loaded", active_loaded);
+            fn("ams_slot", "lane_state", lane_state);
+            fn("ams_slot", "has_error", has_error);
+            fn("ams_slot", "error_severity", error_severity);
+        }
+    };
+    std::unique_ptr<SlotSubjects> slot_blocks_[kMaxSlots];
+    /// The slot and unit blocks' subjects are initialized (init_subjects() reached them
+    /// and deinit_subjects() has not run), and whether they carry XML names.
+    bool blocks_live_ = false;
+    bool block_names_published_ = false;
     int slot_overflow_warned_total_ = 0; // slot count the overflow warning last named
 
-    // Per-unit environment subjects (CFS temp/humidity)
-    helix::Subject unit_temp_[kMaxUnits]{};         // int: tenths of C (270 = 27.0C), 0 = no data
-    helix::Subject unit_humidity_[kMaxUnits]{};     // int: percentage, 0 = no data
-    helix::Subject unit_absent_[kMaxUnits]{};       // int: 1 = AmsUnit::absent
-    helix::Subject unit_logo_color_[kMaxUnits]{};   // int: 1 = the unit's logo is full-color art
-    helix::Subject unit_disconnected_[kMaxUnits]{}; // int: 1 = present but !connected
+    // Per-unit environment indicator buffer sizes (formatted text for XML binding)
+    static constexpr int kEnvIndTextBufSize = 16;
+    static constexpr int kEnvIndDryingBufSize = 32;
+
+    /// One unit's environment (CFS temp/humidity) and its indicator's display subjects.
+    struct UnitSubjects {
+        helix::Subject temp{};         // int: tenths of C (270 = 27.0C), 0 = no data
+        helix::Subject humidity{};     // int: percentage, 0 = no data
+        helix::Subject absent{};       // int: 1 = AmsUnit::absent
+        helix::Subject logo_color{};   // int: 1 = the unit's logo is full-color art
+        helix::Subject disconnected{}; // int: 1 = present but !connected
+
+        helix::Subject env_temp_text{};
+        helix::Subject env_humidity_text{};
+        helix::Subject env_visible{};
+        helix::Subject env_humidity{};        // int: tenths of %RH, -1 = no reading
+        helix::Subject env_humidity_status{}; // 0=ok, 1=warn, 2=danger
+        helix::Subject env_humidity_visible{};
+        helix::Subject env_drying_active{};
+        helix::Subject env_drying_text{};
+        char env_temp_text_buf[kEnvIndTextBufSize]{};
+        char env_humidity_text_buf[kEnvIndTextBufSize]{};
+        char env_drying_text_buf[kEnvIndDryingBufSize]{};
+
+        /// The one list of XML names, as SlotSubjects::each_name().
+        template <typename Fn> void each_name(Fn&& fn) {
+            fn("ams_unit", "temp", temp);
+            fn("ams_unit", "humidity", humidity);
+            fn("ams_unit", "absent", absent);
+            fn("ams_unit", "disconnected", disconnected);
+            fn("ams_unit", "logo_color", logo_color);
+            fn("ams_env_ind", "temp_text", env_temp_text);
+            fn("ams_env_ind", "humidity_text", env_humidity_text);
+            fn("ams_env_ind", "humidity", env_humidity);
+            fn("ams_env_ind", "humidity_status", env_humidity_status);
+            fn("ams_env_ind", "humidity_visible", env_humidity_visible);
+            fn("ams_env_ind", "visible", env_visible);
+            fn("ams_env_ind", "drying_active", env_drying_active);
+            fn("ams_env_ind", "drying_text", env_drying_text);
+        }
+    };
+    std::unique_ptr<UnitSubjects> unit_blocks_[kMaxUnits];
     // int: 1 = the unit set_viewed_unit() names is disconnected
     helix::Subject viewed_unit_disconnected_{};
     // int: 1 = units exist and every present one is disconnected
@@ -3284,22 +3362,6 @@ class AmsState {
     /// Which units' dryers ran at the last sync, one character per unit position.
     std::string units_drying_signature_;
     helix::Subject ams_units_dryer_version_{};
-
-    // Per-unit environment indicator display subjects (formatted text for XML binding)
-    static constexpr int kEnvIndTextBufSize = 16;
-    static constexpr int kEnvIndDryingBufSize = 32;
-
-    helix::Subject env_ind_temp_text_[kMaxUnits]{};
-    char env_ind_temp_text_buf_[kMaxUnits][kEnvIndTextBufSize]{};
-    helix::Subject env_ind_humidity_text_[kMaxUnits]{};
-    char env_ind_humidity_text_buf_[kMaxUnits][kEnvIndTextBufSize]{};
-    helix::Subject env_ind_visible_[kMaxUnits]{};
-    helix::Subject env_ind_humidity_[kMaxUnits]{};        // int: tenths of %RH, -1 = no reading
-    helix::Subject env_ind_humidity_status_[kMaxUnits]{}; // 0=ok, 1=warn, 2=danger
-    helix::Subject env_ind_humidity_visible_[kMaxUnits]{};
-    helix::Subject env_ind_drying_active_[kMaxUnits]{};
-    helix::Subject env_ind_drying_text_[kMaxUnits]{};
-    char env_ind_drying_text_buf_[kMaxUnits][kEnvIndDryingBufSize]{};
 
     // Always-off placeholders for units past kMaxUnits (see
     // env_indicator_subject_names). Written once at init and never again.

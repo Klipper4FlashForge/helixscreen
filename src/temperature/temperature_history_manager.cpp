@@ -11,6 +11,7 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <vector>
 
 using namespace helix;
@@ -21,7 +22,65 @@ namespace {
 /// placeholder. Shared by the live recorder and the store seed so a sample can
 /// never enter the history through one door that the other would have rejected.
 constexpr int kMaxValidTempDeci = 4000;
+
+int16_t clamp_deci(int value) {
+    return static_cast<int16_t>(std::clamp<int>(value, INT16_MIN, INT16_MAX));
+}
 } // namespace
+
+// Heater history ring
+
+TemperatureHistoryManager::HeaterHistory::PackedSample
+TemperatureHistoryManager::HeaterHistory::pack(const TempSample& sample) {
+    const auto ms = static_cast<uint64_t>(sample.timestamp_ms);
+    return PackedSample{{static_cast<uint16_t>(ms), static_cast<uint16_t>(ms >> 16),
+                         static_cast<uint16_t>(ms >> 32)},
+                        clamp_deci(sample.temp_deci),
+                        clamp_deci(sample.target_deci)};
+}
+
+size_t TemperatureHistoryManager::HeaterHistory::slot(int index) const {
+    return (oldest_ + static_cast<size_t>(index)) % ring_.size();
+}
+
+TempSample TemperatureHistoryManager::HeaterHistory::at(int index) const {
+    const PackedSample& packed = ring_[slot(index)];
+    TempSample sample;
+    sample.temp_deci = packed.temp_deci;
+    sample.target_deci = packed.target_deci;
+    sample.timestamp_ms = static_cast<int64_t>(static_cast<uint64_t>(packed.time_ms[0]) |
+                                               static_cast<uint64_t>(packed.time_ms[1]) << 16 |
+                                               static_cast<uint64_t>(packed.time_ms[2]) << 32);
+    return sample;
+}
+
+void TemperatureHistoryManager::HeaterHistory::push(const TempSample& sample) {
+    constexpr auto kCapacity = static_cast<size_t>(kHistorySize);
+    if (ring_.size() == kCapacity) {
+        ring_[oldest_] = pack(sample);
+        oldest_ = (oldest_ + 1) % kCapacity;
+        return;
+    }
+    if (ring_.size() == ring_.capacity()) {
+        // Doubling that stops at the final size: vector's own growth would overshoot it.
+        ring_.reserve(std::min(kCapacity, std::max<size_t>(64, ring_.capacity() * 2)));
+    }
+    ring_.push_back(pack(sample));
+}
+
+void TemperatureHistoryManager::HeaterHistory::assign(const std::vector<TempSample>& samples) {
+    const size_t keep = std::min(samples.size(), static_cast<size_t>(kHistorySize));
+    ring_.clear();
+    ring_.reserve(keep);
+    oldest_ = 0;
+    for (size_t i = samples.size() - keep; i < samples.size(); ++i) {
+        ring_.push_back(pack(samples[i]));
+    }
+}
+
+void TemperatureHistoryManager::HeaterHistory::set_newest_target(int target_deci) {
+    ring_[slot(count() - 1)].target_deci = clamp_deci(target_deci);
+}
 
 TemperatureHistoryManager::TemperatureHistoryManager(PrinterState& printer_state)
     : printer_state_(printer_state) {
@@ -51,32 +110,10 @@ TemperatureHistoryManager::get_samples(const std::string& heater_name) const {
 
     const HeaterHistory& history = it->second;
     std::vector<TempSample> result;
-    result.reserve(static_cast<size_t>(history.count));
+    result.reserve(static_cast<size_t>(history.count()));
 
-    if (history.count == 0) {
-        return result;
-    }
-
-    // Calculate where the oldest sample is
-    // If buffer is not full: oldest is at index 0
-    // If buffer is full: oldest is at write_index (next to be overwritten)
-    int oldest_index;
-    int num_samples;
-
-    if (history.count < kHistorySize) {
-        // Buffer not full yet - samples start at 0
-        oldest_index = 0;
-        num_samples = history.count;
-    } else {
-        // Buffer full - oldest is at current write position
-        oldest_index = history.write_index;
-        num_samples = kHistorySize;
-    }
-
-    // Copy samples in chronological order (oldest first)
-    for (int i = 0; i < num_samples; ++i) {
-        int idx = (oldest_index + i) % kHistorySize;
-        result.push_back(history.samples[static_cast<size_t>(idx)]);
+    for (int i = 0; i < history.count(); ++i) {
+        result.push_back(history.at(i));
     }
 
     return result;
@@ -92,29 +129,13 @@ std::vector<TempSample> TemperatureHistoryManager::get_samples_since(const std::
     }
 
     const HeaterHistory& history = it->second;
-    if (history.count == 0) {
-        return {};
-    }
-
-    // Calculate where the oldest sample is
-    int oldest_index;
-    int num_samples;
-
-    if (history.count < kHistorySize) {
-        oldest_index = 0;
-        num_samples = history.count;
-    } else {
-        oldest_index = history.write_index;
-        num_samples = kHistorySize;
-    }
 
     // Filter samples in chronological order, collecting only those after since_ms
     std::vector<TempSample> result;
-    result.reserve(static_cast<size_t>(num_samples));
+    result.reserve(static_cast<size_t>(history.count()));
 
-    for (int i = 0; i < num_samples; ++i) {
-        int idx = (oldest_index + i) % kHistorySize;
-        const TempSample& sample = history.samples[static_cast<size_t>(idx)];
+    for (int i = 0; i < history.count(); ++i) {
+        const TempSample sample = history.at(i);
         if (sample.timestamp_ms > since_ms) {
             result.push_back(sample);
         }
@@ -144,7 +165,7 @@ int TemperatureHistoryManager::get_sample_count(const std::string& heater_name) 
         return 0;
     }
 
-    return std::min(it->second.count, kHistorySize);
+    return it->second.count();
 }
 
 void TemperatureHistoryManager::add_observer(HistoryCallback* cb) {
@@ -251,14 +272,7 @@ bool TemperatureHistoryManager::add_sample_internal(const std::string& heater_na
     sample.target_deci = target_deci;
     sample.timestamp_ms = timestamp_ms;
 
-    history.samples[static_cast<size_t>(history.write_index)] = sample;
-
-    history.write_index = (history.write_index + 1) % kHistorySize;
-
-    if (history.count < kHistorySize) {
-        history.count++;
-    }
-
+    history.push(sample);
     history.last_sample_ms = timestamp_ms;
 
     return true;
@@ -300,13 +314,10 @@ void TemperatureHistoryManager::seed_from_store(const TemperatureStore& store, i
         // Both halves are chronological, so the merged result is strictly
         // increasing by construction.
         std::vector<TempSample> merged;
-        merged.reserve(static_cast<size_t>(hh.count) + n);
+        merged.reserve(static_cast<size_t>(hh.count()) + n);
 
-        const int existing = std::min(hh.count, kHistorySize);
-        const int oldest_index = (hh.count < kHistorySize) ? 0 : hh.write_index;
-        for (int i = 0; i < existing; ++i) {
-            const TempSample& s =
-                hh.samples[static_cast<size_t>((oldest_index + i) % kHistorySize)];
+        for (int i = 0; i < hh.count(); ++i) {
+            const TempSample s = hh.at(i);
             if (s.timestamp_ms < store_oldest_ms) {
                 merged.push_back(s);
             }
@@ -341,23 +352,18 @@ void TemperatureHistoryManager::seed_from_store(const TemperatureStore& store, i
             continue;
         }
 
-        // Keep the newest kHistorySize.
-        const size_t keep = std::min(merged.size(), static_cast<size_t>(kHistorySize));
-        const size_t start = merged.size() - keep;
-        for (size_t i = 0; i < keep; ++i) {
-            hh.samples[i] = merged[start + i];
-        }
-        hh.count = static_cast<int>(keep);
-        hh.write_index = static_cast<int>(keep) % kHistorySize;
-        hh.last_sample_ms = hh.samples[keep - 1].timestamp_ms;
+        hh.assign(merged); // keeps the newest kHistorySize
+        const TempSample oldest = hh.at(0);
+        const TempSample newest = hh.at(hh.count() - 1);
+        hh.last_sample_ms = newest.timestamp_ms;
 
         spdlog::debug("[TempHistory] seeded '{}': {} samples ({} local kept + {} from store, "
                       "{} trimmed), span_min={:.1f} oldest_ts={} newest_ts={} "
                       "first_temp={:.1f}C last_temp={:.1f}C",
-                      key, hh.count, local_kept, store_added, merged.size() - keep,
-                      (hh.last_sample_ms - hh.samples[0].timestamp_ms) / 60000.0f,
-                      hh.samples[0].timestamp_ms, hh.last_sample_ms,
-                      hh.samples[0].temp_deci / 10.0f, hh.samples[keep - 1].temp_deci / 10.0f);
+                      key, hh.count(), local_kept, store_added,
+                      merged.size() - static_cast<size_t>(hh.count()),
+                      (newest.timestamp_ms - oldest.timestamp_ms) / 60000.0f, oldest.timestamp_ms,
+                      newest.timestamp_ms, oldest.temp_deci / 10.0f, newest.temp_deci / 10.0f);
         ++keys_seeded;
     }
 
@@ -603,14 +609,13 @@ void TemperatureHistoryManager::update_recent_sample_target(const std::string& h
     std::lock_guard<std::mutex> lock(mutex_);
 
     auto it = heaters_.find(heater_name);
-    if (it == heaters_.end() || it->second.count == 0) {
+    if (it == heaters_.end() || it->second.count() == 0) {
         return;
     }
 
     HeaterHistory& history = it->second;
 
-    int recent_idx = (history.write_index - 1 + kHistorySize) % kHistorySize;
-    TempSample& recent = history.samples[static_cast<size_t>(recent_idx)];
+    const TempSample recent = history.at(history.count() - 1);
 
     // Check if it was stored recently (within kRecentSampleWindowMs)
     using namespace std::chrono;
@@ -621,6 +626,6 @@ void TemperatureHistoryManager::update_recent_sample_target(const std::string& h
     // Always update if sample was stored very recently
     // Use a generous window since temp and target are typically set together
     if (age_ms <= kRecentSampleWindowMs) {
-        recent.target_deci = target_deci;
+        history.set_newest_target(target_deci);
     }
 }

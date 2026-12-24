@@ -15,10 +15,6 @@ NotificationHistory& NotificationHistory::instance() {
 void NotificationHistory::add(const NotificationHistoryEntry& entry) {
     std::lock_guard<std::mutex> lock(mutex_);
 
-    if (entries_.empty()) {
-        entries_.reserve(MAX_ENTRIES);
-    }
-
     if (entries_.size() < MAX_ENTRIES) {
         entries_.push_back(entry);
         // head_index_ tracks next write position (wraps to 0 when at capacity)

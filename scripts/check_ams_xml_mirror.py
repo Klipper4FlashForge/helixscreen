@@ -18,10 +18,10 @@ registration is reduced to a (name, subject) pair:
   * helix::xml::register_subject_in_current_scope("name", &subject)
   * lv_xml_register_subject(nullptr, "name" | CONSTANT, &subject). A named
     constant is compared by its spelling, which both lists share.
-  * lv_xml_register_subject(nullptr, name_buf, &subject[i]) - the name is the
-    format of the nearest snprintf(name_buf, ...) before it, keyed with the
-    bound of the enclosing `for (int i = 0; i < BOUND; ...)` loop, so
-    "ams_slot_%d_color" under kMaxSlots and under kMaxUnits differ.
+
+Per-slot and per-unit names are not compared: both the first init and the re-entry
+publish them from the one list in SlotSubjects::each_name() / UnitSubjects::each_name() (include/ams_state.h).
+A name formatted in either body itself is a call the gate cannot reduce.
 
 The gate fails closed: a registration call it cannot reduce, a missing
 function, or a function yielding no pairs is a failure, never a pass.
@@ -49,8 +49,6 @@ MIRROR = "AmsState::register_xml_subject_names"
 CALL_RE = re.compile(
     r"\b(INIT_SUBJECT_\w+|register_subject_in_current_scope|lv_xml_register_subject)\s*\("
 )
-SNPRINTF_RE = re.compile(r'snprintf\s*\(\s*name_buf\s*,[^,]*,\s*"([^"]+)"')
-FOR_RE = re.compile(r"\bfor\s*\(\s*int\s+i\s*=\s*0\s*;\s*i\s*<\s*(\w+)\s*;")
 
 
 def match_close(src: str, open_pos: int, open_ch: str = "{", close_ch: str = "}") -> int:
@@ -98,18 +96,6 @@ def split_args(text: str) -> list[str]:
     return args
 
 
-def enclosing_loop_bound(body: str, pos: int) -> str | None:
-    bound = None
-    for m in FOR_RE.finditer(body, 0, pos):
-        brace = body.find("{", m.end())
-        if brace < 0:
-            continue
-        close = match_close(body, brace)
-        if brace < pos < close:
-            bound = m.group(1)  # later matches are more deeply nested
-    return bound
-
-
 def extract(body: str) -> tuple[set[tuple[str, str]], list[str]]:
     """(name, subject) pairs the body publishes, and calls it could not reduce."""
     pairs: set[tuple[str, str]] = set()
@@ -141,13 +127,6 @@ def extract(body: str) -> tuple[set[tuple[str, str]], list[str]]:
             unrecognized.append(what)
         elif re.fullmatch(r'"[^"]+"', name_arg):
             pairs.add((name_arg.strip('"'), subj))
-        elif name_arg == "name_buf":
-            fmts = list(SNPRINTF_RE.finditer(body, 0, m.start()))
-            bound = enclosing_loop_bound(body, m.start())
-            if not fmts or bound is None:
-                unrecognized.append(what)
-            else:
-                pairs.add((f"{fmts[-1].group(1)}[{bound}]", subj))
         elif re.fullmatch(r"k[A-Z][A-Za-z0-9]*|[A-Z][A-Z0-9_]*", name_arg):
             pairs.add((name_arg, subj))
         else:

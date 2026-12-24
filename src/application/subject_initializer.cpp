@@ -422,7 +422,6 @@ void SubjectInitializer::init_panel_subjects(helix::IMoonrakerAPI* api) {
     // The guided run drives the calibration panels, none in the ESP32 cut.
     helix::ui::init_calibration_run_handlers();
 #endif
-    init_zoffset_event_callbacks();
     init_probe_row_handler();
     helix::ui::init_chamber_air_notices();
 
@@ -465,11 +464,7 @@ void SubjectInitializer::init_panel_subjects(helix::IMoonrakerAPI* api) {
     m_bed_mesh_panel->set_api(api);
     m_bed_mesh_panel->init_subjects();
 
-    // Panel initialization via global instances
-    // PIDCalibrationPanel: deinit handled by destructor (registered with StaticPanelRegistry)
-    get_global_pid_cal_panel().init_subjects();
-
-    get_global_zoffset_cal_panel().init_subjects();
+    // The PID and Z-offset calibration panels start their subjects on their first show().
 #endif
 
     init_temperature_control(api);

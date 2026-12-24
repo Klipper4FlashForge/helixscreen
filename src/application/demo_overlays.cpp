@@ -674,6 +674,7 @@ bool show_demo_overlay(const std::string& name, std::string* error) {
         auto& panel = get_global_belt_tension_panel();
         if (!panel.get_root()) {
             panel.set_api(get_moonraker_client(), get_moonraker_api());
+            panel.ensure_subjects();
             if (!panel.create(screen)) {
                 spdlog::warn("[demo] failed to create panel_belt_tension");
                 return false;
