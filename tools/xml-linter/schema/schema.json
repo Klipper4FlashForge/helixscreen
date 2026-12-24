@@ -2070,6 +2070,9 @@
     },
     "helix_sparkline": {
       "attributes": {
+        "heater": {
+          "type": "string"
+        },
         "source": {
           "type": "string"
         }
