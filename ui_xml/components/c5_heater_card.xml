@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!-- Copyright (C) 2026 356C LLC -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- One heater: a coloured edge, current and target, recent history. Tool cards
+     light their edge while mounted and carry the actions button. -->
+<component>
+  <api>
+    <prop name="heater" type="string" default="bed"/>
+    <prop name="index" type="string" default="0"/>
+    <prop name="title" type="string" default="Bed"/>
+    <prop name="accent" type="color" default="#temp_gradient_warm"/>
+    <prop name="hide_tool_stripe" type="string" default="true"/>
+    <prop name="hide_heater_stripe" type="string" default="false"/>
+    <prop name="current_subject" type="string"/>
+    <prop name="target_subject" type="string"/>
+    <prop name="temperature_subject" type="string" default="bed_temp"/>
+  </api>
+  <styles>
+    <style name="c5_edge_mounted" bg_color="#temp_gradient_hot"/>
+    <style name="c5_edge_docked" bg_color="#border"/>
+    <style name="c5_temp_normal" text_color="#text"/>
+    <style name="c5_temp_hot" text_color="#temp_gradient_hot"/>
+  </styles>
+  <view extends="lv_obj"
+        flex_flow="row" style_pad_all="0" style_pad_gap="0" style_bg_color="#card_bg" style_bg_opa="255"
+        style_border_width="1" style_border_color="#border" style_radius="#border_radius" style_clip_corner="true"
+        scrollable="false" clickable="true">
+    <event_cb trigger="clicked" callback="c5_card_cb"/>
+    <lv_obj name="c5_heater_stripe" width="#space_xxs" height="100%" hidden="$hide_heater_stripe" style_pad_all="0"
+            style_border_width="0" style_bg_color="$accent" style_bg_opa="255" scrollable="false" clickable="false"/>
+    <lv_obj name="c5_tool_stripe" width="#space_xxs" height="100%" hidden="$hide_tool_stripe" style_pad_all="0"
+            style_border_width="0" style_bg_opa="255" scrollable="false" clickable="false">
+      <bind_style_if_eq name="c5_edge_mounted" subject="tool_switcher_seg_${index}_state" ref_value="1"/>
+      <bind_style_if_not_eq name="c5_edge_docked" subject="tool_switcher_seg_${index}_state" ref_value="1"/>
+    </lv_obj>
+    <lv_obj width="0" height="100%" flex_grow="1" flex_flow="row" style_pad_all="#space_sm" style_pad_gap="#space_xs"
+            style_flex_cross_place="center" scrollable="false" clickable="false" event_bubble="true">
+      <lv_obj width="0" height="content" flex_grow="1" flex_flow="column" style_pad_all="0"
+              style_pad_gap="#space_xxs" scrollable="false" clickable="false" event_bubble="true">
+        <text_small text="$title" translation_tag="$title" style_text_color="#text_muted" clickable="false"
+                    event_bubble="true"/>
+        <lv_obj width="100%" height="content" flex_flow="row" style_pad_all="0" style_pad_gap="#space_xxs"
+                style_flex_cross_place="end" scrollable="false" clickable="false" event_bubble="true">
+          <text_body name="c5_card_current" bind_text="$current_subject" style_text_font="#font_xl" clickable="false"
+                     event_bubble="true">
+            <bind_style_if_le name="c5_temp_normal" subject="$temperature_subject" ref_value="500"/>
+            <bind_style_if_gt name="c5_temp_hot" subject="$temperature_subject" ref_value="500"/>
+          </text_body>
+          <text_small text="/" style_text_color="#text_muted" clickable="false" event_bubble="true"/>
+          <text_small name="c5_card_target" bind_text="$target_subject" style_text_color="#text_muted"
+                      clickable="false" event_bubble="true"/>
+        </lv_obj>
+      </lv_obj>
+      <helix_sparkline name="c5_card_chart" width="40%" height="55%" heater="$heater" style_line_color="$accent"
+                       clickable="false" event_bubble="true"/>
+      <ui_button name="c5_card_actions" width="#button_height" height="#button_height" hidden="$hide_tool_stripe"
+                 variant="ghost" icon="dots_vertical" style_pad_all="0">
+        <event_cb trigger="clicked" callback="c5_card_menu_cb"/>
+      </ui_button>
+    </lv_obj>
+  </view>
+</component>

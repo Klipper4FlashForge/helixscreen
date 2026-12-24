@@ -15,6 +15,7 @@
 
 #include "ui_overlay_timelapse_videos.h"
 
+#include "../ui/creator5/creator5_tools.h"
 #include "ams_backend.h"
 #include "ams_error_bridge.h"
 #include "app_constants.h"
@@ -313,7 +314,7 @@ std::atomic<uint32_t> s_graceful_sigterm_ms{0};
 static_assert(std::atomic<uint32_t>::is_always_lock_free);
 
 uint32_t monotonic_ms_signal_safe() {
-    struct timespec ts {};
+    struct timespec ts{};
     (void)clock_gettime(CLOCK_MONOTONIC, &ts);
     return static_cast<uint32_t>(ts.tv_sec) * 1000u + static_cast<uint32_t>(ts.tv_nsec / 1000000);
 }
@@ -685,6 +686,7 @@ int Application::run(int argc, char** argv) {
         shutdown();
         return 1;
     }
+    helix::creator5::install(); // fork: the Creator 5 tools screen
 
     // Phase 9a: Initialize core subjects and state (PrinterState, AmsState)
     // Must happen before Moonraker init because API creation needs PrinterState

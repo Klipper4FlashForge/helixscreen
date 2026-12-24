@@ -514,3 +514,10 @@
 -   ui_xml/wizard_touch_calibration.xml
 -   ui_xml/wizard_vendor_row.xml
 -   ui_xml/wizard_wifi_setup.xml
+# Creator 5 tools screen (fork): Pick up and Park move the toolhead.
+2   ui_xml/c5_tool_menu.xml
+# Cool Down only sets heater targets.
+-   ui_xml/c5_tools_overlay.xml
+-   ui_xml/components/c5_heater_card.xml
+# The fork Home tile only opens the tools screen.
+-   ui_xml/components/panel_widget_c5_tools.xml

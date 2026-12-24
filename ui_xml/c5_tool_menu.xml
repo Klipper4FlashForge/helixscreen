@@ -1,0 +1,31 @@
+<?xml version="1.0"?>
+<!-- Copyright (C) 2026 356C LLC -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<component>
+  <view name="c5_tool_menu" extends="context_menu_backdrop">
+    <ui_card name="context_menu" width="100%" height="content" flex_flow="column" style_pad_all="0" style_pad_gap="0"
+             style_border_width="1" style_border_color="#border" style_radius="#border_radius"
+             style_clip_corner="true" scrollable="false">
+      <!-- Pick up and Park move the toolhead, so a job holding the machine
+           greys them (moves_machine); Preheat only sets a target. -->
+      <ui_button name="c5_menu_pick" width="100%" height="#button_height_lg" moves_machine="true" variant="ghost"
+                 icon="target" text="Pick up" style_flex_main_place="start">
+        <bind_state_if_eq subject="c5_menu_head_mounted" ref_value="1" state="disabled"/>
+        <event_cb trigger="clicked" callback="c5_menu_pick_cb"/>
+      </ui_button>
+      <ui_button name="c5_menu_park" width="100%" height="#button_height_lg" moves_machine="true" variant="ghost"
+                 icon="eject" text="Park" style_flex_main_place="start">
+        <bind_state_if_eq subject="c5_menu_head_mounted" ref_value="0" state="disabled"/>
+        <event_cb trigger="clicked" callback="c5_menu_park_cb"/>
+      </ui_button>
+      <ui_button name="c5_menu_preheat" width="100%" height="#button_height_lg" variant="ghost" icon="heat_wave"
+                 text="Preheat" style_flex_main_place="start">
+        <event_cb trigger="clicked" callback="c5_menu_preheat_cb"/>
+      </ui_button>
+      <ui_button name="c5_menu_filament" width="100%" height="#button_height_lg" variant="ghost" icon="filament"
+                 text="Filament" style_flex_main_place="start">
+        <event_cb trigger="clicked" callback="c5_menu_filament_cb"/>
+      </ui_button>
+    </ui_card>
+  </view>
+</component>

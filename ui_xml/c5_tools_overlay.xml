@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!-- Copyright (C) 2026 356C LLC -->
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<!-- Creator 5 tools screen: a card per tool head beside bed and chamber;
+     stacked in portrait. -->
+<component>
+  <styles>
+    <style name="c5_body_landscape" layout="flex" flex_flow="row"/>
+    <style name="c5_body_portrait" layout="flex" flex_flow="column"/>
+    <style name="c5_column_landscape" width="0" height="100%" flex_grow="1"/>
+    <style name="c5_column_portrait" width="100%" height="0" flex_grow="1"/>
+  </styles>
+  <view name="c5_tools_overlay" extends="overlay_panel" title="Tools" bg_color="#screen_bg">
+    <overlay_panel-overlay_content flex_flow="column" style_pad_all="#space_md" style_pad_gap="#space_sm"
+                                   scrollable="false">
+      <lv_obj name="c5_body" width="100%" height="0" flex_grow="1" style_pad_all="0" style_pad_gap="#space_md"
+              scrollable="false">
+        <bind_style name="c5_body_landscape" subject="ui_is_portrait" ref_value="0"/>
+        <bind_style name="c5_body_portrait" subject="ui_is_portrait" ref_value="1"/>
+        <lv_obj name="c5_tool_column" style_pad_all="0" style_pad_gap="#space_xxs" flex_flow="column"
+                scrollable="true" scroll_dir="ver">
+          <bind_style name="c5_column_landscape" subject="ui_is_portrait" ref_value="0"/>
+          <bind_style name="c5_column_portrait" subject="ui_is_portrait" ref_value="1"/>
+          <repeat count="tool_switcher_heads">
+            <c5_card name="c5_tool_${i}" heater="tool" index="${i}" width="100%" height="0" flex_grow="1"
+                     style_min_height="#button_height_lg"/>
+          </repeat>
+        </lv_obj>
+        <lv_obj name="c5_heater_column" style_pad_all="0" style_pad_gap="#space_sm" flex_flow="column"
+                scrollable="false">
+          <bind_style name="c5_column_landscape" subject="ui_is_portrait" ref_value="0"/>
+          <bind_style name="c5_column_portrait" subject="ui_is_portrait" ref_value="1"/>
+          <c5_card name="c5_bed" heater="bed" width="100%" height="0" flex_grow="1"
+                   style_min_height="#button_height_lg"/>
+          <c5_card name="c5_chamber" heater="chamber" width="100%" height="0" flex_grow="1"
+                   style_min_height="#button_height_lg">
+            <bind_flag_if_eq subject="printer_has_chamber" flag="hidden" ref_value="0"/>
+          </c5_card>
+          <lv_obj name="c5_footer" width="100%" height="content" style_pad_all="0" style_pad_gap="#space_sm"
+                  flex_flow="row" scrollable="false">
+            <ui_button name="c5_spools" width="0" flex_grow="1" height="#button_height" variant="secondary"
+                       icon="filament" text="Spools">
+              <event_cb trigger="clicked" callback="filament_manage_slots_cb"/>
+            </ui_button>
+            <ui_button name="c5_cooldown" width="0" flex_grow="1" height="#button_height" variant="secondary"
+                       icon="fan" text="Cool Down">
+              <bind_state_if cond="print_lifecycle eq 1 or print_lifecycle eq 2" state="disabled"/>
+              <event_cb trigger="clicked" callback="c5_cooldown_cb"/>
+            </ui_button>
+          </lv_obj>
+        </lv_obj>
+      </lv_obj>
+    </overlay_panel-overlay_content>
+  </view>
+</component>

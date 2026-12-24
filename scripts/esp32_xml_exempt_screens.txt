@@ -116,3 +116,5 @@ wizard_telemetry.xml
 wizard_tool_offset.xml
 wizard_touch_calibration.xml
 wizard_wifi_setup.xml
+c5_tools_overlay.xml
+c5_tool_menu.xml
