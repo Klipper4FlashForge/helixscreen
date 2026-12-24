@@ -121,7 +121,8 @@ TEST_CASE_METHOD(LVGLTestFixture, "SDL window: a renderer that could not be rema
 // drawing into would be freed memory.
 TEST_CASE_METHOD(LVGLTestFixture, "SDL window: software drawing follows a replaced window surface",
                  "[display][sdl]") {
-    SdlWindow window(64, 48);
+    // Not under the driver's minimum window size, which would resize it at creation.
+    SdlWindow window(480, 480);
     REQUIRE(window.display != nullptr);
     SDL_Window* sdl = lv_sdl_window_get_window(window.display);
     const auto drawn_in_surface = [&] {
@@ -135,8 +136,8 @@ TEST_CASE_METHOD(LVGLTestFixture, "SDL window: software drawing follows a replac
     REQUIRE(window.renderer() == nullptr);
     REQUIRE(drawn_in_surface());
 
-    SDL_SetWindowSize(sdl, 80, 48);
-    SDL_SetWindowSize(sdl, 64, 48);
+    SDL_SetWindowSize(sdl, 512, 480);
+    SDL_SetWindowSize(sdl, 480, 480);
     SDL_Event exposed = {};
     exposed.type = SDL_WINDOWEVENT;
     exposed.window.event = SDL_WINDOWEVENT_EXPOSED;
