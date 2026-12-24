@@ -41,7 +41,8 @@ bool prewarm_may_run(const PrewarmConditions& c);
  * build. A step is one build: it runs only after kPrewarmIdleMs without a
  * touch, on a root panel with no modal, with Klipper ready, no print running
  * or starting, and memory OverlayRetention would keep the tree in. A touch
- * that lands during a step is read when the step returns. Main thread only.
+ * that lands during a step is read when the step returns. The app queues steps
+ * only with HELIX_KEEP_OVERLAYS set: the trees cost about 1 MB. Main thread only.
  */
 class OverlayPrewarm {
   public:

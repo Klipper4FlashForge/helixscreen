@@ -449,6 +449,16 @@ Size of LVGL's decoded-image cache, overriding the memory tier's default. Withou
 | **Default** | `8192` on the good memory tier, `0` below it (K1 hook: `2048`) |
 | **File** | `include/image_cache_env.h#image_cache_budget_bytes`, read in `src/application/display_manager.cpp#image_cache_budget`, exported by `assets/config/platform/hooks-k1.sh` |
 
+### `HELIX_KEEP_OVERLAYS`
+
+Trade memory for faster screen opens. By default a closed overlay's widget tree stays built for 2 minutes after the last close, then every kept tree is freed, and no screen is built before its first open. Set to `1`, closed overlays stay built until the retention budget (1/64 of RAM, 16 MB ceiling), memory pressure or a theme change frees them, and the Filament manage view, Motion and the temperature graph are built in quiet moments after boot. That holds about 1 MB on the 64-bit desktop mock, for three first opens that skip a build of 9 to 15 ms each there; a printer takes longer.
+
+| Property | Value |
+|----------|-------|
+| **Values** | `1`, `true`, `yes` or `on` keeps them; anything else is the default |
+| **Default** | Off. Boards below the good RAM tier (448 MB) keep no closed trees either way |
+| **File** | `src/application/application_startup.cpp#init_monitoring_services`, `include/overlay_retention.h` |
+
 ### `HELIX_DPI`
 
 > Changed in 1.1: the DPI drives the UI scale. In 1.0 it only reached LVGL's built-in padding.
@@ -2225,9 +2235,11 @@ HELIX_LOG_RING_LINES=500
 Capacity is derived from the machine rather than fixed, because the ring's useful
 size is "how far back can we see" and that should track the hardware. The ring
 writes lines into an open 16 KB chunk and seals full chunks with LZ4 (about 3:1
-on device logs) into a pool of 56 bytes per line. Everything is allocated up
+on device logs) into a pool of 56 bytes per line. Everything is reserved up
 front: the pool, the open chunk and the 16 KB LZ4 state, ~33 kB fixed plus 56
-bytes a line, so the formula budgets ~0.1% of RAM. Device logs seal at ~45
+bytes a line, so the formula budgets ~0.1% of RAM. The pool is reserved without
+being written, so it takes resident memory only as the log fills it: the table's
+figures are for a full ring, and heap profilers show them from the start. Device logs seal at ~45
 bytes a line, so a full ring holds its line count. A line over 4 KB keeps its
 head and a ` [truncated]` marker.
 

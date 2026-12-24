@@ -36,6 +36,7 @@
 #include "core/http_executor.h"
 #include "core/update_queue.h"
 #include "display_manager.h"
+#include "env_knobs.h"
 #include "freeze_report.h"
 #include "input_device_scanner.h"
 #include "logging_init.h"
@@ -663,31 +664,37 @@ void Application::init_monitoring_services() {
     });
 
     // Closed overlays keep their trees within a RAM budget, so a reopen skips
-    // the build; warning pressure gives them all back.
-    helix::ui::OverlayRetention::instance().enable();
+    // the build; warning pressure gives them all back, and so does a while with
+    // no close, unless the user trades that memory for speed.
+    const bool keep_overlays = helix::env_flag("HELIX_KEEP_OVERLAYS");
+    auto& retention = helix::ui::OverlayRetention::instance();
+    retention.set_idle_release_ms(keep_overlays ? 0 : helix::ui::kRetainedIdleReleaseMs);
+    retention.enable();
 
-    // The screens opened most, built in quiet moments after boot so their first
-    // open skips the build. Each step is one screen.
-    auto& prewarm = helix::ui::OverlayPrewarm::instance();
-    prewarm.add("Filament manage view", [] {
-        auto* backend = AmsState::instance().get_backend();
-        if (!backend) {
-            return;
-        }
-        const AmsSystemInfo info = backend->get_system_info();
-        if (info.unit_count() == 0) {
-            return;
-        }
-        if (helix::ui::ams_view_for(info) == helix::ui::AmsView::Overview) {
-            (void)get_global_ams_overview_panel();
-        } else {
-            (void)get_global_ams_panel();
-        }
-    });
-    prewarm.add("Motion", [] { get_global_motion_panel().prebuild(lv_screen_active()); });
-    prewarm.add("Temperature Graph",
-                [] { get_global_temp_graph_overlay().prebuild(lv_screen_active()); });
-    prewarm.start();
+    if (keep_overlays) {
+        // The screens opened most, built in quiet moments after boot so their first
+        // open skips the build. Each step is one screen.
+        auto& prewarm = helix::ui::OverlayPrewarm::instance();
+        prewarm.add("Filament manage view", [] {
+            auto* backend = AmsState::instance().get_backend();
+            if (!backend) {
+                return;
+            }
+            const AmsSystemInfo info = backend->get_system_info();
+            if (info.unit_count() == 0) {
+                return;
+            }
+            if (helix::ui::ams_view_for(info) == helix::ui::AmsView::Overview) {
+                (void)get_global_ams_overview_panel();
+            } else {
+                (void)get_global_ams_panel();
+            }
+        });
+        prewarm.add("Motion", [] { get_global_motion_panel().prebuild(lv_screen_active()); });
+        prewarm.add("Temperature Graph",
+                    [] { get_global_temp_graph_overlay().prebuild(lv_screen_active()); });
+        prewarm.start();
+    }
 
     // Return the heap those responders freed to the OS, once per rise to
     // warning or critical. Freed heap stays in glibc's arenas otherwise, so RSS

@@ -961,6 +961,45 @@ TEST_CASE("trusted_request keeps a body of exactly its limit", "[tls][transfer_f
     CHECK_FALSE(resp->http_cb);
 }
 
+TEST_CASE("trusted_stream reads no further than its sink asks", "[tls][transfer_failure]") {
+    // The server stalls mid-body, so only the sink's own stop ends the request.
+    RawServer server("HTTP/1.1 200 OK\r\nContent-Length: 1000\r\n\r\n0123456789",
+                     AfterReply::Stall);
+    auto stream = [&](const std::string& url, size_t limit, std::string& got,
+                      TransferFailure& failure) {
+        auto req = std::make_shared<HttpRequest>();
+        req->method = HTTP_GET;
+        req->url = url;
+        req->timeout = 5;
+        return detail::trusted_stream(
+            req,
+            [&got](const char* data, size_t size) {
+                got.append(data ? std::string(data, size) : std::string());
+                return got.size() < 10;
+            },
+            nullptr, &failure, limit);
+    };
+    const auto start = std::chrono::steady_clock::now();
+    std::string got;
+    TransferFailure failure;
+    CHECK(stream(server.url("http", "/log"), 1000, got, failure));
+    CHECK(got == "0123456789");
+
+    got.clear();
+    CHECK_FALSE(stream(server.url("http", "/log"), 9, got, failure));
+    CHECK(failure.kind == FailureKind::TooLarge);
+    CHECK(std::chrono::steady_clock::now() - start < kRefusalBound);
+
+    RawServer missing(
+        "HTTP/1.1 404 Not Found\r\nContent-Length: 4\r\nConnection: close\r\n\r\nnope",
+        AfterReply::EndBody);
+    got.clear();
+    CHECK_FALSE(stream(missing.url("http", "/log"), 1000, got, failure));
+    CHECK(failure.kind == FailureKind::Http);
+    CHECK(failure.http_status == 404);
+    CHECK(got.empty());
+}
+
 // libhv's HTTP parser and hostile sizes (patches/libhv-chunk-size.patch)
 
 TEST_CASE("a chunk size past 31 bits ends the request without a crash", "[tls][libhv]") {

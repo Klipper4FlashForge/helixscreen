@@ -20,6 +20,7 @@
 #include "platform_table.h"
 #include "printer_print_state.h"
 #include "runtime_config.h"
+#include "system/changelog_section.h"
 #include "system/update_rollback.h"
 #include "version.h"
 
@@ -288,6 +289,33 @@ TEST_CASE("run_restore_user_config runs the root's script and is bounded",
     }
 
     fs::remove_all(root);
+}
+
+TEST_CASE("A version's changelog section is read from pieces split anywhere",
+          "[update_checker][changelog]") {
+    const std::string log = "# Changelog\n\n### [1.2.0] not a release heading\n"
+                            "## [1.2.0-beta.1] - x\n\nbeta\n"
+                            "## [1.2.0] - 2026-01-02\r\n\r\n### Added\n- one ## [x]\n\n"
+                            "## [v1.1.0] - 2026-01-01\n\n- last\n";
+    auto read = [&log](const std::string& version, size_t piece, size_t max_bytes = 1000) {
+        helix::ChangelogSectionReader reader(version, max_bytes);
+        const std::string dropped = "## [1.2.0]\nfrom a dropped response\n";
+        reader.feed(dropped.data(), dropped.size());
+        reader.restart();
+        for (size_t at = 0; at < log.size(); at += piece) {
+            if (!reader.feed(log.data() + at, std::min(piece, log.size() - at))) {
+                break;
+            }
+        }
+        return reader.section();
+    };
+    for (size_t piece : {size_t{1}, size_t{7}, log.size()}) {
+        CAPTURE(piece);
+        CHECK(read("1.2.0", piece) == "### Added\n- one ## [x]");
+        CHECK(read("1.1.0", piece) == "- last");
+        CHECK(read("9.9.9", piece).empty());
+        CHECK(read("1.2.0", piece, 10) == "### Adde");
+    }
 }
 
 TEST_CASE("GitHub release JSON parsing", "[update_checker][json]") {

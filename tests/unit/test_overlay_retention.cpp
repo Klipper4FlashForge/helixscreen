@@ -237,6 +237,26 @@ TEST_CASE_METHOD(RetentionFixture, "memory pressure frees closed trees, at close
     CHECK(overlay.create_calls == 3);
 }
 
+TEST_CASE_METHOD(RetentionFixture, "kept trees leave once nothing has closed for the idle time",
+                 "[overlay_retention]") {
+    auto& retention = OverlayRetention::instance();
+    retention.set_idle_release_ms(helix::ui::kRetainedIdleReleaseMs);
+    CountingOverlay overlay;
+    REQUIRE(overlay.show(test_screen()));
+    settle();
+    NavigationManager::instance().go_back();
+    settle();
+    CHECK(retention.is_retained(&overlay));
+
+    // Fires the pending one-shots, the idle release among them, whatever their period.
+    process_async_timers();
+    settle();
+    process_async_timers();
+    retention.set_idle_release_ms(0);
+    CHECK_FALSE(retention.is_retained(&overlay));
+    CHECK(overlay.get_root() == nullptr);
+}
+
 TEST_CASE_METHOD(RetentionFixture, "an overlay that opts out is rebuilt on every open",
                  "[overlay_retention]") {
     PerOpenOverlay overlay;

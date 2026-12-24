@@ -463,6 +463,16 @@ HttpResponsePtr trusted_request(const HttpRequestPtr& req, TransferFailure* fail
     return detail::trusted_request(req, shared_trusted_ctx(), failure, max_body_bytes);
 }
 
+bool trusted_stream(const HttpRequestPtr& req, const BodySink& sink, TransferFailure* failure,
+                    size_t max_body_bytes) {
+    const auto lease = shared_trusted_ctx().acquire();
+    if (lease.refused) {
+        refuse_unverified(req->url, failure);
+        return false;
+    }
+    return detail::trusted_stream(req, sink, lease.ctx.get(), failure, max_body_bytes);
+}
+
 size_t trusted_download(const std::string& url, const std::string& path,
                         const std::function<void(size_t received, size_t total)>& progress,
                         TransferFailure* failure, TransferCancel* cancel) {
@@ -499,6 +509,58 @@ void TransferCancel::detach() {
 }
 
 namespace detail {
+
+bool trusted_stream(const HttpRequestPtr& req, const BodySink& sink, void* ssl_ctx,
+                    TransferFailure* failure, size_t max_body_bytes) {
+    HttpRequest* const request = req.get();
+    size_t received = 0;
+    bool enough = false;
+    bool too_large = false;
+    req->http_cb = [&, request](HttpMessage* resp, http_parser_state state, const char* data,
+                                size_t size) {
+        if (enough || too_large || static_cast<HttpResponse*>(resp)->status_code != HTTP_STATUS_OK)
+            return;
+        if (state == HP_HEADERS_COMPLETE) {
+            received = 0;
+            sink(nullptr, 0);
+        } else if (state == HP_BODY && data && size) {
+            // Cancel() is seen before the next receive, so what the server still
+            // has to send is never read.
+            if (size > max_body_bytes - received) {
+                too_large = true;
+                request->Cancel();
+                return;
+            }
+            received += size;
+            if (!sink(data, size)) {
+                enough = true;
+                request->Cancel();
+            }
+        }
+    };
+    TransferFailure sent;
+    const auto resp = trusted_request(req, ssl_ctx, &sent);
+    // The callback points into this frame.
+    req->http_cb = nullptr;
+    if (enough)
+        return true;
+    if (too_large) {
+        spdlog::warn("[TLS] Refusing a response body over {} bytes from {}", max_body_bytes,
+                     req->host);
+        set_failure(failure, FailureKind::TooLarge, 0, *req, HTTP_STATUS_OK);
+        return false;
+    }
+    if (!resp) {
+        if (failure)
+            *failure = sent;
+        return false;
+    }
+    if (resp->status_code != HTTP_STATUS_OK) {
+        set_failure(failure, FailureKind::Http, 0, *req, resp->status_code);
+        return false;
+    }
+    return true;
+}
 
 size_t trusted_download(const std::string& url, const std::string& path,
                         const std::function<void(size_t received, size_t total)>& progress,

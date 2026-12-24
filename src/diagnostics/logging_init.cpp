@@ -199,9 +199,9 @@ spdlog::level::level_enum g_effective_log_level = spdlog::level::warn;
 // Floor ring capacity (messages), and the fallback when RAM detection fails.
 // Capacity otherwise scales with the device (see ring_capacity_for_ram()). The
 // floor is what the smallest boards (AD5M at ~107 MB) get, because the scaled
-// figure falls below it: 2000 lines, ~150 kB (MonotonicRingSink preallocates its
-// compressed pool, open chunk and LZ4 state). Tunable in both directions via
-// HELIX_LOG_RING_LINES.
+// figure falls below it: 2000 lines, ~150 kB once full (MonotonicRingSink reserves
+// its compressed pool, which turns resident as it fills, open chunk and LZ4 state). Tunable in both
+// directions via HELIX_LOG_RING_LINES.
 constexpr size_t kMinRingLines = 2000;
 
 /// Upper bound: past a few thousand lines a bundle reader is scrolling, not
@@ -209,7 +209,7 @@ constexpr size_t kMinRingLines = 2000;
 constexpr size_t kMaxRingLines = 20000;
 
 /// ~56 bytes per retained line (MonotonicRingSink's compressed pool) plus
-/// ~33 kB fixed, so 16 lines/MB budgets ~0.1% of RAM.
+/// ~33 kB fixed, so 16 lines/MB budgets ~0.1% of RAM for a full ring.
 constexpr size_t kRingLinesPerMb = 16;
 
 size_t resolve_ring_capacity() {

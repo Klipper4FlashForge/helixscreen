@@ -2,6 +2,7 @@
 
 #pragma once
 
+#include "core/coalesced_timer.h"
 #include "core/observer_guard.h"
 #include "memory_monitor.h"
 #include "memory_utils.h"
@@ -23,6 +24,11 @@ inline constexpr bool kRetainClosedOverlays = false;
 #else
 inline constexpr bool kRetainClosedOverlays = true;
 #endif
+
+/// How long closed overlays stay built after the last close, unless
+/// HELIX_KEEP_OVERLAYS keeps them: long enough for going back and forth between
+/// screens, short enough that an idle screen holds none.
+inline constexpr uint32_t kRetainedIdleReleaseMs = 2 * 60 * 1000;
 
 /// Heap one built widget costs, averaged over whole overlay trees: the object,
 /// its styles, labels' text and the XML engine's per-instance bindings.
@@ -99,7 +105,8 @@ class RetainedTreeLru {
  * once when MemoryMonitor reports warning pressure, and one by one when
  * their overlay is shown, embedded, destroyed or cleaned up, and all at once
  * on a palette change: colors a build paints by hand would show the old theme.
- * Main thread only.
+ * With set_idle_release_ms() they also leave all at once when nothing was
+ * closed for that long. Main thread only.
  *
  * Off until enable(): the app turns it on at startup, so a unit test sees the
  * destroy-on-close behavior unless it opts in.
@@ -118,6 +125,10 @@ class OverlayRetention {
     bool enabled() const {
         return enabled_;
     }
+
+    /// Release every kept tree once @p ms pass with no overlay closing. 0, the
+    /// initial value, keeps them until the budget, pressure or a theme change.
+    void set_idle_release_ms(uint32_t ms);
 
     /// Close-time decision for @p overlay, whose tree is built and off the
     /// stack: true when it is kept. Evicts older trees to make room.
@@ -153,6 +164,8 @@ class OverlayRetention {
     ObserverGuard theme_observer_;
     /// The palette the kept trees were built in.
     std::string palette_key_;
+    uint32_t idle_release_ms_ = 0;
+    CoalescedTimer idle_release_timer_;
 };
 
 } // namespace helix::ui

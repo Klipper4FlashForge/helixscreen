@@ -95,6 +95,18 @@ constexpr size_t kNoBodyLimit = SIZE_MAX;
 HttpResponsePtr trusted_request(const HttpRequestPtr& req, TransferFailure* failure = nullptr,
                                 size_t max_body_bytes = kNoBodyLimit);
 
+/// Takes a trusted_stream() body piece by piece. A call with null data starts the body,
+/// again when libhv re-sends a dropped request: drop what earlier pieces left. Returns
+/// false once it has enough, which ends the transfer.
+using BodySink = std::function<bool(const char* data, size_t size)>;
+
+/// trusted_request() that hands a 200 response's body to @p sink as it arrives and holds
+/// none of it. True when the body ended or the sink had enough. False with the reason in
+/// `failure` otherwise: any other status, a transport or verification failure, or a body
+/// that grows past `max_body_bytes`. It streams through `req->http_cb`, so set none.
+bool trusted_stream(const HttpRequestPtr& req, const BodySink& sink,
+                    TransferFailure* failure = nullptr, size_t max_body_bytes = kNoBodyLimit);
+
 /// Keeps the verifying context alive for a flow of several requests (an update check,
 /// a download with a mirror to fall back on), so the CA store loads once for all of
 /// them instead of once per request. Any thread; the context goes with the last holder.
@@ -198,6 +210,10 @@ TransferFailure classify_send_failure(int rc, const SendTrace& trace, bool host_
 HttpResponsePtr trusted_request(const HttpRequestPtr& req, void* ssl_ctx,
                                 TransferFailure* failure = nullptr,
                                 size_t max_body_bytes = kNoBodyLimit, int recv_idle_timeout_ms = 0);
+
+/// trusted_stream() with an explicit context, for tests.
+bool trusted_stream(const HttpRequestPtr& req, const BodySink& sink, void* ssl_ctx,
+                    TransferFailure* failure = nullptr, size_t max_body_bytes = kNoBodyLimit);
 
 /// trusted_download() with an explicit context, for tests. @p retry_delay_ms is
 /// how long libhv waits before re-sending a request whose connection dropped.
