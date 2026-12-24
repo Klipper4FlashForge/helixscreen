@@ -75,20 +75,25 @@ struct Observation {
     /// touch all of them (amending one record onto another) folds over this
     /// instead of keeping its own field list, so a field added here reaches
     /// that code with no matching line to remember.
-    auto fields() {
-        return std::tie(present, tool_docked, color_rgb, multi_color_hexes, color_mode, translucent,
-                        color_name, material, brand, spool_name, catalog_id, product_name,
-                        spoolman_id, local_spool_id, spoolman_filament_id, spoolman_vendor_id,
-                        spoolman_orca_filament_id, remaining_weight_g, total_weight_g,
-                        pressure_advance, pressure_advance_nozzle_mm, pressure_advance_source);
+    ///
+    /// Templates so that only the few files that fold over the fields build the
+    /// tuple, not every file that includes this header.
+    template <class Self = Observation> auto fields() {
+        return fields_of(static_cast<Self&>(*this));
     }
 
-    auto fields() const {
-        return std::tie(present, tool_docked, color_rgb, multi_color_hexes, color_mode, translucent,
-                        color_name, material, brand, spool_name, catalog_id, product_name,
-                        spoolman_id, local_spool_id, spoolman_filament_id, spoolman_vendor_id,
-                        spoolman_orca_filament_id, remaining_weight_g, total_weight_g,
-                        pressure_advance, pressure_advance_nozzle_mm, pressure_advance_source);
+    template <class Self = Observation> auto fields() const {
+        return fields_of(static_cast<const Self&>(*this));
+    }
+
+  private:
+    template <class S> static auto fields_of(S& o) {
+        return std::tie(o.present, o.tool_docked, o.color_rgb, o.multi_color_hexes, o.color_mode,
+                        o.translucent, o.color_name, o.material, o.brand, o.spool_name,
+                        o.catalog_id, o.product_name, o.spoolman_id, o.local_spool_id,
+                        o.spoolman_filament_id, o.spoolman_vendor_id, o.spoolman_orca_filament_id,
+                        o.remaining_weight_g, o.total_weight_g, o.pressure_advance,
+                        o.pressure_advance_nozzle_mm, o.pressure_advance_source);
     }
 };
 
