@@ -405,13 +405,17 @@ FLAGS_STAMP := $(OBJ_DIR)/.build-flags
 # incremental tree never does. mk/rules.mk fills in the flag text below.
 $(shell mkdir -p $(OBJ_DIR); [ -e $(FLAGS_STAMP) ] || : > $(FLAGS_STAMP))
 
+# The one-letter options of this make, "-ks" style. They lead MAKEFLAGS, and with
+# none given a long option leads instead (--output-sync, whose n is no dry run).
+make_letters = $(filter-out --%,$(firstword -$(MAKEFLAGS)))
+
 # $(eval $(call write_flags_stamp,STAMP,TEXT_VAR)): rewrite STAMP with the value
 # of TEXT_VAR when it differs, so objects naming STAMP rebuild on a flag change.
 # The dry-run, concurrency and creation rules are explained at $(FLAGS_STAMP) in
 # mk/rules.mk.
 define write_flags_stamp
 $$(shell mkdir -p $$(dir $(1)); [ -e $(1) ] || : > $(1))
-ifeq ($$(findstring n,$$(firstword -$$(MAKEFLAGS)))$$(findstring q,$$(firstword -$$(MAKEFLAGS))),)
+ifeq ($$(findstring n,$$(make_letters))$$(findstring q,$$(make_letters)),)
 FLAGS_STAMP_TMP := $(1).new.$$(shell echo $$$$PPID)
 $$(file >$$(FLAGS_STAMP_TMP),$$($(2)))
 $$(shell cmp -s $$(FLAGS_STAMP_TMP) $(1) || mv -f $$(FLAGS_STAMP_TMP) $(1); rm -f $$(FLAGS_STAMP_TMP))
@@ -947,8 +951,8 @@ WPA_INC := -isystem $(WPA_DIR)/src/common -isystem $(WPA_DIR)/src/utils
 
 # Force-included ahead of every app and test C++ source. It supplies LVGL,
 # helix-xml and the common STL headers, and many sources compile only
-# because of it. It is an ordinary header, tracked through each object's .d
-# file; nothing is precompiled.
+# because of it. A native clang build also loads it precompiled (mk/pch.mk);
+# every other build parses it in each source. Either way each object's .d tracks it.
 FORCED_INCLUDE := -include $(INC_DIR)/lvgl_pch.h
 
 # Include paths
@@ -1629,6 +1633,7 @@ include mk/egl-link.mk
 endif
 include mk/hotcode.mk
 include mk/rules.mk
+include mk/pch.mk
 
 # Debug helpers — print computed variables for bats tests.
 .PHONY: print-ldflags print-target-ldflags print-strip print-target-cflags print-cxxflags

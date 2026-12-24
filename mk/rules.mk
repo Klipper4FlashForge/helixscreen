@@ -332,11 +332,11 @@ $(OBJ_DIR)/%.o: $(SRC_DIR)/%.cpp lv_conf.h $(LIBHV_LIB) $(LIBHV_JSON_HEADER) $(P
 	$(Q)$(call ensure-dir,$(dir $@))
 	$(ECHO) "$(BLUE)[CXX]$(RESET) $<"
 ifeq ($(V),1)
-	$(Q)echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(DEPFLAGS)) -c $< -o $@"
+	$(Q)echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(PCH_USE) $(DEPFLAGS)) -c $< -o $@"
 endif
-	$(Q)$(call APP_CXX_COMPILE,$(DEPFLAGS)) -c $< -o $@ || { \
+	$(Q)$(call APP_CXX_COMPILE,$(PCH_USE) $(DEPFLAGS)) -c $< -o $@ && $(pch-fix-depfile) || { \
 		echo "$(RED)$(BOLD)✗ Compilation failed:$(RESET) $<"; \
-		echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(DEPFLAGS)) -c $< -o $@"; \
+		echo "$(YELLOW)Command:$(RESET) $(call APP_CXX_COMPILE,$(PCH_USE) $(DEPFLAGS)) -c $< -o $@"; \
 		exit 1; \
 	}
 	$(call emit-compile-command,$(call APP_CXX_COMPILE),$<,$@)

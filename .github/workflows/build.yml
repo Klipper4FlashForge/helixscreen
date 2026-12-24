@@ -48,6 +48,9 @@ env:
   # one evicted. -g0 keeps the symbol table, so a crash still names functions;
   # nothing here ships, and file:line debugging happens locally or on a test host.
   DBGLEVEL: "0"
+  # No precompiled headers (mk/pch.mk), so that a source missing an #include the
+  # PCH would supply fails here. The cross builds, which have none, run later.
+  PCH: "0"
 
 jobs:
   # Decides whether the push touched only documentation, by the same rule as

@@ -2378,7 +2378,18 @@ The build compiles ~566 app source files. The dominant cost is **template instan
 
 With ccache installed, touching these headers without content changes costs ~8s (direct cache hit). Actual content changes recompile all dependents (~2 min at `-O2`, ~1 min at `-O0`).
 
-**Forced include** (`include/lvgl_pch.h`, `$(FORCED_INCLUDE)` in the Makefile): covers LVGL, helix-xml and common STL headers, and is passed as `-include` to every app and test C++ source, so many sources compile only because of it. It is an ordinary header, not precompiled: every TU parses it and tracks it through its `.d` file, so editing it rebuilds every C++ object. Don't add project headers to it — only stable external libraries. spdlog and nlohmann JSON stay out: a source that logs or builds a json includes them itself, and a header that only names `json` by reference, pointer or return type includes `json_fwd.h` (`scripts/code_lint.sh json_hpp_in_headers`; a header that needs the complete type says why with `// JSON_HPP_OK: <reason>`). LVGL's own C++ sources (ThorVG, compiled out by `lv_conf.h`) do not get it.
+**Forced include** (`include/lvgl_pch.h`, `$(FORCED_INCLUDE)` in the Makefile): covers LVGL, helix-xml and common STL headers, and is passed as `-include` to every app and test C++ source, so many sources compile only because of it. Every object tracks it through its `.d` file, so editing it rebuilds every C++ object. Don't add project headers to it — only stable external libraries. spdlog and nlohmann JSON stay out: a source that logs or builds a json includes them itself, and a header that only names `json` by reference, pointer or return type includes `json_fwd.h` (`scripts/code_lint.sh json_hpp_in_headers`; a header that needs the complete type says why with `// JSON_HPP_OK: <reason>`). LVGL's own C++ sources (ThorVG, compiled out by `lv_conf.h`) do not get it.
+
+#### Precompiled headers (native clang)
+
+A native clang build precompiles two headers and loads them into every app and test compile (`mk/pch.mk`): `include/native_pch.h` for `src/` (`lvgl_pch.h`, spdlog, nlohmann JSON) and `tests/native_test_pch.h` for `tests/` (the same plus Catch2). They land in `$(OBJ_DIR)/pch/`, so each sanitizer and coverage tree has its own.
+
+- **`make PCH=0` turns them off.** gcc, cross, yocto and `x86*` builds never use them.
+- **A PCH can hide a missing `#include`**: a source that uses spdlog, JSON or Catch2 without including it still compiles here. `make PCH=0`, `scripts/syntax_check.py`, the clang gate, every gcc or cross build, and the CI Build and Nightly workflows (`PCH: "0"`) compile without one and fail on it.
+- **A compile loads the PCH only when its flags are the PCH's flags.** clang accepts a `-D` the PCH was built without and keeps the old value inside it, so an object with its own `CXXFLAGS` (the `-D_FILE_OFFSET_BITS=64` ones) compiles without. The Bluetooth plugin, splash, watchdog and tools have their own rules and use none.
+- **Rebuilds**: an object's `.d` lists the project headers it took from the PCH, so editing one rebuilds it; editing `native_pch.h` rebuilds everything. The PCH itself also tracks system headers, so a spdlog or libstdc++ upgrade rebuilds it. Keep project headers out of both files.
+- **`.ccj` fragments and `print-compile-command` leave the PCH out**, so clangd and the scripts replay a command that needs no PCH on disk.
+- **ccache** needs `sloppiness = pch_defines,time_macros` (below). The PCH is built outside ccache, because it holds absolute paths. Beside it, a `.pch.sum` hashes its preprocessed text, and `mk/pch.mk` exports `CCACHE_PCH_EXTSUM=true` so that ccache hashes that file instead, which lets worktrees share objects.
 
 #### ccache across worktrees and Docker cross-builds
 
@@ -2446,6 +2457,7 @@ Absorbed from the `helix-build` skill so there is one home for it. Values verifi
 | `CXXFLAGS` | `-std=c++17 -Wall -Wextra -O{OPT} -g` | Extended per platform |
 | `SUBMODULE_CFLAGS` | `-std=c11 -O2 -g -D_GNU_SOURCE -w` | Third-party code, warnings suppressed |
 | `DEPFLAGS` | `-MMD -MP` | Header dependency tracking. A `.d` whose source is gone is deleted with its object at parse time (`mk/depfiles.mk`) |
+| `PCH` | `1` | Precompiled headers, native clang builds only (`mk/pch.mk`); `0` compiles without them. See "Precompiled headers (native clang)" |
 
 ### Version
 

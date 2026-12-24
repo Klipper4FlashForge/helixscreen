@@ -72,6 +72,8 @@ env:
   CC: ccache clang
   CXX: ccache clang++
   HELIX_PATCHES_FROM_CLEAN: "1"
+  # As in build.yml, whose ccache this build restores.
+  PCH: "0"
 
 jobs:
   gate:
