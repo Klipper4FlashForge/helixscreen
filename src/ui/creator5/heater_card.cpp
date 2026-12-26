@@ -55,7 +55,7 @@ std::unordered_map<const lv_obj_t*, std::unique_ptr<CardData>>& cards() {
 void show_current(CardData* d, int deci) {
     lv_subject_set_int(&d->temperature_subject, deci);
     char text[24];
-    std::snprintf(text, sizeof(text), "%d°", helix::ui::temperature::deci_to_degrees(deci));
+    std::snprintf(text, sizeof(text), "%d°", helix::temperature_rules::deci_to_degrees(deci));
     lv_subject_set_string(&d->current_subject, text);
     if (d->ref.kind == CardRef::Kind::Tool && d->chart) {
         lv_obj_invalidate(d->chart);
@@ -64,7 +64,7 @@ void show_current(CardData* d, int deci) {
 
 void show_target(CardData* d, int deci) {
     char text[24];
-    helix::ui::temperature::format_target_or_off(helix::ui::temperature::deci_to_degrees(deci),
+    helix::ui::temperature::format_target_or_off(helix::temperature_rules::deci_to_degrees(deci),
                                                  text, sizeof(text), true);
     lv_subject_set_string(&d->target_subject, text);
 }

@@ -10,10 +10,10 @@
 #include "ui_temperature_utils.h"
 
 #include "app_globals.h"
+#include "core/static_panel_registry.h"
 #include "heater_card.h"
 #include "i_moonraker_api.h"
 #include "printer_state.h"
-#include "static_panel_registry.h"
 #include "target_tool.h"
 #include "tool_change_request.h"
 #include "tool_state.h"
